@@ -207,7 +207,7 @@ function printCostReceipt() {
     <div class="row" style="align-items:flex-start">
       <div>
         <h1>PrintForge</h1>
-        <div class="muted">3D Print Cost Receipt</div>
+        <div class="muted">Internal cost sheet</div>
       </div>
       <div class="muted" style="text-align:right">
         ${receiptId}<br>${when}
@@ -226,21 +226,11 @@ function printCostReceipt() {
     </div>
 
     <div class="section">
-      <h2>Labor minutes</h2>
-      <div class="row"><span>Model prep</span><span>${c.prepModel} min</span></div>
-      <div class="row"><span>Slicing</span><span>${c.prepSlice} min</span></div>
-      <div class="row"><span>Start job</span><span>${c.prepStart} min</span></div>
-      <div class="row"><span>Job removal</span><span>${c.postRemove} min</span></div>
-      <div class="row"><span>Support removal</span><span>${c.postSupport} min</span></div>
-      <div class="row"><span>Extra work</span><span>${c.postExtra} min</span></div>
-    </div>
-
-    <div class="section">
       <h2>Cost breakdown (per print)</h2>
       <div class="row"><span>Filament</span><span>$${c.filament.toFixed(2)}</span></div>
       <div class="row"><span>Depreciation</span><span>$${c.dep.toFixed(2)}</span></div>
       <div class="row"><span>Electricity</span><span>$${c.elec.toFixed(2)}</span></div>
-      <div class="row"><span>Labor (prep, shared)</span><span>$${c.laborPrep.toFixed(2)}</span></div>
+      <div class="row"><span>Labor (prep)</span><span>$${c.laborPrep.toFixed(2)}</span></div>
       <div class="row"><span>Labor (post)</span><span>$${c.laborPost.toFixed(2)}</span></div>
       <div class="row"><span>Failure buffer</span><span>+$${c.failCost.toFixed(2)}</span></div>
       <div class="row total"><span>Production cost</span><span>$${c.total.toFixed(2)}</span></div>
@@ -253,10 +243,7 @@ function printCostReceipt() {
       <div class="row"><span>Profit per print</span><span>$${c.profit.toFixed(2)}</span></div>
     </div>
 
-    <div class="footer">
-      PrintForge · Cost receipt · Not a tax invoice<br>
-      Generated for internal pricing use
-    </div>
+    <div class="footer">PrintForge · Cashier cost sheet</div>
   </div>
   <div class="no-print" style="text-align:center;margin-top:20px">
     <button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Print</button>
@@ -266,6 +253,101 @@ function printCostReceipt() {
 </body>
 </html>`;
 
+  openPrintWindow(html);
+}
+
+function printCashierReceipt(order) {
+  const when = new Date(order.date).toLocaleString();
+  const lines = order.items.map(i => {
+    const lineTotal = (i.price * i.qty).toFixed(2);
+    return `<div class="row"><span>${i.qty} × ${escapeHtml(i.name)}</span><span>$${lineTotal}</span></div>
+      <div class="muted" style="margin-top:-2px;margin-bottom:6px">@ $${i.price.toFixed(2)} each</div>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Sales Receipt ${order.id} — PrintForge</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #111; background: #fff; padding: 24px; font-size: 13px; line-height: 1.45; }
+    .sheet { max-width: 420px; margin: 0 auto; border: 1px solid #ddd; padding: 28px 24px; }
+    h1 { font-size: 18px; font-weight: 700; }
+    .badge { display:inline-block; margin-top:4px; font-size:10px; text-transform:uppercase; letter-spacing:.08em; border:1px solid #111; padding:2px 6px; }
+    .muted { color: #666; font-size: 11px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+    .section { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ccc; }
+    .section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #555; margin-bottom: 8px; }
+    .total { font-size: 16px; font-weight: 800; border-top: 2px solid #111; margin-top: 8px; padding-top: 8px; }
+    .footer { margin-top: 20px; padding-top: 12px; border-top: 1px dashed #ccc; text-align: center; color: #888; font-size: 10px; }
+    @media print {
+      body { padding: 0; }
+      .sheet { border: none; max-width: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="row" style="align-items:flex-start">
+      <div>
+        <h1>PrintForge</h1>
+        <div class="badge">Cashier receipt</div>
+      </div>
+      <div class="muted" style="text-align:right">
+        ${escapeHtml(order.id)}<br>${when}
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Customer</h2>
+      <div><strong>${escapeHtml(order.customer.name || '')}</strong></div>
+      <div class="muted">${escapeHtml(order.customer.email || '')}</div>
+      ${order.customer.phone ? `<div class="muted">${escapeHtml(order.customer.phone)}</div>` : ''}
+      ${order.customer.address ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap">${escapeHtml(order.customer.address)}</div>` : ''}
+      ${order.customer.notes ? `<div class="muted" style="margin-top:6px"><em>Notes:</em> ${escapeHtml(order.customer.notes)}</div>` : ''}
+    </div>
+
+    <div class="section">
+      <h2>Items</h2>
+      ${lines}
+      <div class="row total"><span>TOTAL</span><span>$${order.total.toFixed(2)}</span></div>
+    </div>
+
+    <div class="section">
+      <h2>Payment / fulfillment</h2>
+      <div class="row"><span>Status</span><span>Pending payment</span></div>
+      <div class="row"><span>Method</span><span>________________</span></div>
+      <div class="row"><span>Amount paid</span><span>________________</span></div>
+      <div class="row"><span>Cashier</span><span>________________</span></div>
+    </div>
+
+    <div class="footer">
+      PrintForge · Sales receipt for cashier use<br>
+      Keep with order · Customer copy optional
+    </div>
+  </div>
+  <div class="no-print" style="text-align:center;margin-top:20px">
+    <button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Print receipt</button>
+    <button onclick="window.close()" style="padding:10px 18px;font-size:14px;cursor:pointer;margin-left:8px">Close</button>
+  </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };</script>
+</body>
+</html>`;
+
+  openPrintWindow(html);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"');
+}
+
+function openPrintWindow(html) {
   const w = window.open('', '_blank', 'width=480,height=720');
   if (!w) {
     showToast('Allow pop-ups to print the receipt');
@@ -326,8 +408,8 @@ document.getElementById('checkoutForm').addEventListener('submit', (e) => {
   e.target.reset();
   document.getElementById('checkoutModal').classList.add('hidden');
   document.getElementById('checkoutModal').classList.remove('flex');
-  showToast('Order ' + order.id + ' placed!');
-  alert('Thank you, ' + order.customer.name + '!\n\nOrder ' + order.id + '\nTotal: $' + order.total.toFixed(2) + '\n\nWe will contact you at ' + order.customer.email + ' to arrange payment & shipping.\n\n(Demo: order saved under "printforge_orders" in this browser)');
+  showToast('Order ' + order.id + ' — printing cashier receipt');
+  printCashierReceipt(order);
 });
 
 document.getElementById('addCalcToCart').addEventListener('click', () => {
