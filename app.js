@@ -9,6 +9,21 @@ const products = [
 
 let cart = JSON.parse(localStorage.getItem('printforge_cart') || '[]');
 let lastCalc = null;
+let lastOrder = null;
+
+function getOrders() {
+  return JSON.parse(localStorage.getItem('printforge_orders') || '[]');
+}
+function setOrders(orders) {
+  localStorage.setItem('printforge_orders', JSON.stringify(orders));
+  renderOrders();
+}
+function getSheetsWebhook() {
+  return localStorage.getItem('printforge_sheets_webhook') || '';
+}
+function setSheetsWebhook(url) {
+  localStorage.setItem('printforge_sheets_webhook', url || '');
+}
 
 function saveCart() {
   localStorage.setItem('printforge_cart', JSON.stringify(cart));
@@ -106,6 +121,50 @@ function renderCart() {
   document.getElementById('checkoutTotal').textContent = '$' + cartTotal().toFixed(2);
 }
 
+function renderOrders() {
+  const list = document.getElementById('ordersList');
+  if (!list) return;
+  const orders = getOrders().slice().reverse();
+  document.getElementById('ordersCount').textContent = orders.length + ' order' + (orders.length === 1 ? '' : 's');
+
+  if (orders.length === 0) {
+    list.innerHTML = '<div class="text-center py-12 text-ink-500 text-sm">No orders yet. Completed checkouts will appear here.</div>';
+    return;
+  }
+
+  list.innerHTML = orders.map(o => {
+    const when = new Date(o.date).toLocaleString();
+    const itemSummary = o.items.map(i => i.qty + '× ' + i.name).join(', ');
+    return `
+      <div class="bg-ink-900 border border-ink-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="font-semibold text-ink-50">${escapeHtml(o.id)}</span>
+            <span class="text-xs text-ink-500">${escapeHtml(when)}</span>
+          </div>
+          <p class="text-sm text-ink-200">${escapeHtml(o.customer.name)} · ${escapeHtml(o.customer.email)}</p>
+          <p class="text-xs text-ink-400 mt-1 truncate">${escapeHtml(itemSummary)}</p>
+        </div>
+        <div class="text-right shrink-0">
+          <p class="font-bold text-ink-50 tabular-nums mb-2">$${o.total.toFixed(2)}</p>
+          <div class="flex flex-wrap gap-2 justify-end">
+            <button data-id="${o.id}" data-kind="cashier" class="order-print px-3 py-1.5 rounded-lg border border-ink-600 text-xs font-medium text-ink-200 hover:bg-ink-800">Cashier receipt</button>
+            <button data-id="${o.id}" data-kind="customer" class="order-print px-3 py-1.5 rounded-lg bg-netlify-500 text-white text-xs font-medium hover:bg-netlify-400">Customer receipt</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('.order-print').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const order = getOrders().find(x => x.id === btn.dataset.id);
+      if (!order) return;
+      if (btn.dataset.kind === 'customer') printCustomerReceipt(order);
+      else printCashierReceipt(order);
+    });
+  });
+}
+
 function openCart() {
   document.getElementById('cartOverlay').classList.remove('hidden');
   requestAnimationFrame(() => {
@@ -169,64 +228,27 @@ function calc() {
     filament, dep, elec, laborPrep, laborPost, failCost, total, margin, sell, profit,
     date: new Date()
   };
-
   return lastCalc;
+}
+
+function itemLinesHtml(order) {
+  return order.items.map(i => {
+    const lineTotal = (i.price * i.qty).toFixed(2);
+    return `<div class="row"><span>${i.qty} × ${escapeHtml(i.name)}</span><span>$${lineTotal}</span></div>
+      <div class="muted" style="margin-top:-2px;margin-bottom:6px">@ $${i.price.toFixed(2)} each</div>`;
+  }).join('');
 }
 
 function printCostReceipt() {
   const c = lastCalc || calc();
   const when = c.date.toLocaleString();
   const receiptId = 'COST-' + Date.now().toString(36).toUpperCase();
-
-  const html = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Cost Receipt — PrintForge</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #111; background: #fff; padding: 24px; font-size: 13px; line-height: 1.45; }
-    .sheet { max-width: 420px; margin: 0 auto; border: 1px solid #ddd; padding: 28px 24px; }
-    h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
-    .muted { color: #666; font-size: 11px; }
-    .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
-    .section { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ccc; }
-    .section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #555; margin-bottom: 8px; }
-    .total { font-size: 15px; font-weight: 700; border-top: 2px solid #111; margin-top: 8px; padding-top: 8px; }
-    .sell { font-size: 16px; font-weight: 800; margin-top: 4px; }
-    .footer { margin-top: 20px; padding-top: 12px; border-top: 1px dashed #ccc; text-align: center; color: #888; font-size: 10px; }
-    @media print {
-      body { padding: 0; }
-      .sheet { border: none; max-width: none; }
-      .no-print { display: none !important; }
-    }
-  </style>
-</head>
-<body>
-  <div class="sheet">
+  const html = receiptShell('Cost sheet ' + receiptId, `
     <div class="row" style="align-items:flex-start">
-      <div>
-        <h1>PrintForge</h1>
-        <div class="muted">Internal cost sheet</div>
-      </div>
-      <div class="muted" style="text-align:right">
-        ${receiptId}<br>${when}
-      </div>
+      <div><h1>PrintForge</h1><div class="muted">Internal cost sheet</div></div>
+      <div class="muted" style="text-align:right">${receiptId}<br>${when}</div>
     </div>
-
-    <div class="section">
-      <h2>Job inputs</h2>
-      <div class="row"><span>Filament</span><span>${c.filWeight} g @ $${c.filPrice.toFixed(2)}/kg</span></div>
-      <div class="row"><span>Print time</span><span>${c.hours} h</span></div>
-      <div class="row"><span>Machine rate</span><span>$${c.machineR.toFixed(2)}/h</span></div>
-      <div class="row"><span>Electricity</span><span>$${c.elecR.toFixed(2)}/kWh · ${c.powerW} W</span></div>
-      <div class="row"><span>Failure rate</span><span>${c.failPct}%</span></div>
-      <div class="row"><span>Loops (batch)</span><span>${c.loops}</span></div>
-      <div class="row"><span>Labor rate</span><span>$${c.laborR.toFixed(2)}/h</span></div>
-    </div>
-
-    <div class="section">
-      <h2>Cost breakdown (per print)</h2>
+    <div class="section"><h2>Cost breakdown</h2>
       <div class="row"><span>Filament</span><span>$${c.filament.toFixed(2)}</span></div>
       <div class="row"><span>Depreciation</span><span>$${c.dep.toFixed(2)}</span></div>
       <div class="row"><span>Electricity</span><span>$${c.elec.toFixed(2)}</span></div>
@@ -235,116 +257,99 @@ function printCostReceipt() {
       <div class="row"><span>Failure buffer</span><span>+$${c.failCost.toFixed(2)}</span></div>
       <div class="row total"><span>Production cost</span><span>$${c.total.toFixed(2)}</span></div>
     </div>
-
-    <div class="section">
-      <h2>Pricing</h2>
-      <div class="row"><span>Desired margin</span><span>${c.margin}%</span></div>
-      <div class="row sell"><span>Selling price</span><span>$${c.sell.toFixed(2)}</span></div>
-      <div class="row"><span>Profit per print</span><span>$${c.profit.toFixed(2)}</span></div>
+    <div class="section"><h2>Pricing</h2>
+      <div class="row"><span>Margin</span><span>${c.margin}%</span></div>
+      <div class="row total"><span>Selling price</span><span>$${c.sell.toFixed(2)}</span></div>
+      <div class="row"><span>Profit</span><span>$${c.profit.toFixed(2)}</span></div>
     </div>
-
     <div class="footer">PrintForge · Cashier cost sheet</div>
-  </div>
-  <div class="no-print" style="text-align:center;margin-top:20px">
-    <button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Print</button>
-    <button onclick="window.close()" style="padding:10px 18px;font-size:14px;cursor:pointer;margin-left:8px">Close</button>
-  </div>
-  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };</script>
-</body>
-</html>`;
-
+  `);
   openPrintWindow(html);
 }
 
 function printCashierReceipt(order) {
   const when = new Date(order.date).toLocaleString();
-  const lines = order.items.map(i => {
-    const lineTotal = (i.price * i.qty).toFixed(2);
-    return `<div class="row"><span>${i.qty} × ${escapeHtml(i.name)}</span><span>$${lineTotal}</span></div>
-      <div class="muted" style="margin-top:-2px;margin-bottom:6px">@ $${i.price.toFixed(2)} each</div>`;
-  }).join('');
-
-  const html = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Sales Receipt ${order.id} — PrintForge</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #111; background: #fff; padding: 24px; font-size: 13px; line-height: 1.45; }
-    .sheet { max-width: 420px; margin: 0 auto; border: 1px solid #ddd; padding: 28px 24px; }
-    h1 { font-size: 18px; font-weight: 700; }
-    .badge { display:inline-block; margin-top:4px; font-size:10px; text-transform:uppercase; letter-spacing:.08em; border:1px solid #111; padding:2px 6px; }
-    .muted { color: #666; font-size: 11px; }
-    .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
-    .section { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ccc; }
-    .section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #555; margin-bottom: 8px; }
-    .total { font-size: 16px; font-weight: 800; border-top: 2px solid #111; margin-top: 8px; padding-top: 8px; }
-    .footer { margin-top: 20px; padding-top: 12px; border-top: 1px dashed #ccc; text-align: center; color: #888; font-size: 10px; }
-    @media print {
-      body { padding: 0; }
-      .sheet { border: none; max-width: none; }
-      .no-print { display: none !important; }
-    }
-  </style>
-</head>
-<body>
-  <div class="sheet">
+  const html = receiptShell('Cashier ' + order.id, `
     <div class="row" style="align-items:flex-start">
-      <div>
-        <h1>PrintForge</h1>
-        <div class="badge">Cashier receipt</div>
-      </div>
-      <div class="muted" style="text-align:right">
-        ${escapeHtml(order.id)}<br>${when}
-      </div>
+      <div><h1>PrintForge</h1><div class="badge">Cashier receipt</div></div>
+      <div class="muted" style="text-align:right">${escapeHtml(order.id)}<br>${when}</div>
     </div>
-
-    <div class="section">
-      <h2>Customer</h2>
+    <div class="section"><h2>Customer</h2>
       <div><strong>${escapeHtml(order.customer.name || '')}</strong></div>
       <div class="muted">${escapeHtml(order.customer.email || '')}</div>
       ${order.customer.phone ? `<div class="muted">${escapeHtml(order.customer.phone)}</div>` : ''}
       ${order.customer.address ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap">${escapeHtml(order.customer.address)}</div>` : ''}
       ${order.customer.notes ? `<div class="muted" style="margin-top:6px"><em>Notes:</em> ${escapeHtml(order.customer.notes)}</div>` : ''}
     </div>
-
-    <div class="section">
-      <h2>Items</h2>
-      ${lines}
+    <div class="section"><h2>Items</h2>
+      ${itemLinesHtml(order)}
       <div class="row total"><span>TOTAL</span><span>$${order.total.toFixed(2)}</span></div>
     </div>
-
-    <div class="section">
-      <h2>Payment / fulfillment</h2>
+    <div class="section"><h2>Payment / fulfillment</h2>
       <div class="row"><span>Status</span><span>Pending payment</span></div>
       <div class="row"><span>Method</span><span>________________</span></div>
       <div class="row"><span>Amount paid</span><span>________________</span></div>
       <div class="row"><span>Cashier</span><span>________________</span></div>
     </div>
+    <div class="footer">PrintForge · Cashier copy</div>
+  `);
+  openPrintWindow(html);
+}
 
-    <div class="footer">
-      PrintForge · Sales receipt for cashier use<br>
-      Keep with order · Customer copy optional
+function printCustomerReceipt(order) {
+  const when = new Date(order.date).toLocaleString();
+  const html = receiptShell('Customer ' + order.id, `
+    <div class="row" style="align-items:flex-start">
+      <div><h1>PrintForge</h1><div class="muted">Thank you for your order</div></div>
+      <div class="muted" style="text-align:right">${escapeHtml(order.id)}<br>${when}</div>
     </div>
-  </div>
+    <div class="section"><h2>Sold to</h2>
+      <div><strong>${escapeHtml(order.customer.name || '')}</strong></div>
+      <div class="muted">${escapeHtml(order.customer.email || '')}</div>
+      ${order.customer.phone ? `<div class="muted">${escapeHtml(order.customer.phone)}</div>` : ''}
+      ${order.customer.address ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap">${escapeHtml(order.customer.address)}</div>` : ''}
+    </div>
+    <div class="section"><h2>Your items</h2>
+      ${itemLinesHtml(order)}
+      <div class="row total"><span>TOTAL</span><span>$${order.total.toFixed(2)}</span></div>
+    </div>
+    ${order.customer.notes ? `<div class="section"><h2>Order notes</h2><div class="muted">${escapeHtml(order.customer.notes)}</div></div>` : ''}
+    <div class="section">
+      <p class="muted">We will contact you at ${escapeHtml(order.customer.email || 'your email')} about payment and shipping.</p>
+    </div>
+    <div class="footer">PrintForge · Customer receipt · Keep for your records</div>
+  `);
+  openPrintWindow(html);
+}
+
+function receiptShell(title, body) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#111;background:#fff;padding:24px;font-size:13px;line-height:1.45}
+    .sheet{max-width:420px;margin:0 auto;border:1px solid #ddd;padding:28px 24px}
+    h1{font-size:18px;font-weight:700}.badge{display:inline-block;margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid #111;padding:2px 6px}
+    .muted{color:#666;font-size:11px}.row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+    .section{margin-top:16px;padding-top:12px;border-top:1px dashed #ccc}
+    .section h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#555;margin-bottom:8px}
+    .total{font-size:16px;font-weight:800;border-top:2px solid #111;margin-top:8px;padding-top:8px}
+    .footer{margin-top:20px;padding-top:12px;border-top:1px dashed #ccc;text-align:center;color:#888;font-size:10px}
+    @media print{body{padding:0}.sheet{border:none;max-width:none}.no-print{display:none!important}}
+  </style></head><body><div class="sheet">${body}</div>
   <div class="no-print" style="text-align:center;margin-top:20px">
-    <button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Print receipt</button>
+    <button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Print</button>
     <button onclick="window.close()" style="padding:10px 18px;font-size:14px;cursor:pointer;margin-left:8px">Close</button>
   </div>
-  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };</script>
-</body>
-</html>`;
-
-  openPrintWindow(html);
+  <script>window.onload=function(){setTimeout(function(){window.print()},250)}</script>
+  </body></html>`;
 }
 
 function escapeHtml(str) {
   return String(str || '')
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function openPrintWindow(html) {
@@ -358,12 +363,82 @@ function openPrintWindow(html) {
   w.document.close();
 }
 
+async function sendOrderToSheets(order) {
+  const url = getSheetsWebhook().trim();
+  if (!url) return { ok: false, skipped: true };
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        orderId: order.id,
+        date: order.date,
+        name: order.customer.name,
+        email: order.customer.email,
+        phone: order.customer.phone || '',
+        address: order.customer.address || '',
+        notes: order.customer.notes || '',
+        items: order.items.map(i => i.qty + 'x ' + i.name + ' @ $' + i.price.toFixed(2)).join('; '),
+        total: order.total
+      })
+    });
+    return { ok: true };
+  } catch (err) {
+    console.error(err);
+    return { ok: false, error: String(err) };
+  }
+}
+
+function exportOrdersCsv() {
+  const orders = getOrders();
+  if (!orders.length) {
+    showToast('No orders to export');
+    return;
+  }
+  const header = ['Order ID','Date','Name','Email','Phone','Address','Notes','Items','Total'];
+  const rows = orders.map(o => [
+    o.id,
+    o.date,
+    o.customer.name,
+    o.customer.email,
+    o.customer.phone || '',
+    (o.customer.address || '').replace(/\n/g, ' '),
+    (o.customer.notes || '').replace(/\n/g, ' '),
+    o.items.map(i => i.qty + 'x ' + i.name).join('; '),
+    o.total.toFixed(2)
+  ]);
+  const csv = [header, ...rows].map(r => r.map(cell => {
+    const s = String(cell);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'printforge-orders.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('CSV downloaded — open in Google Sheets');
+}
+
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.remove('opacity-0');
   clearTimeout(t._tid);
-  t._tid = setTimeout(() => t.classList.add('opacity-0'), 2500);
+  t._tid = setTimeout(() => t.classList.add('opacity-0'), 2800);
+}
+
+function showOrderSuccess(order) {
+  lastOrder = order;
+  document.getElementById('successOrderId').textContent = order.id;
+  document.getElementById('successTotal').textContent = '$' + order.total.toFixed(2);
+  document.getElementById('successModal').classList.remove('hidden');
+  document.getElementById('successModal').classList.add('flex');
+}
+function hideOrderSuccess() {
+  document.getElementById('successModal').classList.add('hidden');
+  document.getElementById('successModal').classList.remove('flex');
 }
 
 document.getElementById('cartBtn').addEventListener('click', openCart);
@@ -384,7 +459,7 @@ document.getElementById('checkoutBackdrop').addEventListener('click', () => {
   document.getElementById('checkoutModal').classList.remove('flex');
 });
 
-document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const order = {
@@ -400,17 +475,31 @@ document.getElementById('checkoutForm').addEventListener('submit', (e) => {
     items: [...cart],
     total: cartTotal(),
   };
-  const orders = JSON.parse(localStorage.getItem('printforge_orders') || '[]');
+  const orders = getOrders();
   orders.push(order);
-  localStorage.setItem('printforge_orders', JSON.stringify(orders));
+  setOrders(orders);
   cart = [];
   saveCart();
   e.target.reset();
   document.getElementById('checkoutModal').classList.add('hidden');
   document.getElementById('checkoutModal').classList.remove('flex');
-  showToast('Order ' + order.id + ' — printing cashier receipt');
-  printCashierReceipt(order);
+
+  const sheetResult = await sendOrderToSheets(order);
+  if (sheetResult.ok) showToast('Order saved + sent to Google Sheet');
+  else if (sheetResult.skipped) showToast('Order saved on this device');
+  else showToast('Order saved (Sheet send failed)');
+
+  showOrderSuccess(order);
 });
+
+document.getElementById('printCustomerBtn').addEventListener('click', () => {
+  if (lastOrder) printCustomerReceipt(lastOrder);
+});
+document.getElementById('printCashierBtn').addEventListener('click', () => {
+  if (lastOrder) printCashierReceipt(lastOrder);
+});
+document.getElementById('closeSuccess').addEventListener('click', hideOrderSuccess);
+document.getElementById('successBackdrop').addEventListener('click', hideOrderSuccess);
 
 document.getElementById('addCalcToCart').addEventListener('click', () => {
   const result = calc();
@@ -419,6 +508,12 @@ document.getElementById('addCalcToCart').addEventListener('click', () => {
 });
 
 document.getElementById('printReceiptBtn').addEventListener('click', printCostReceipt);
+document.getElementById('exportCsvBtn').addEventListener('click', exportOrdersCsv);
+
+document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+  setSheetsWebhook(document.getElementById('sheetsWebhook').value);
+  showToast('Google Sheet webhook saved');
+});
 
 ['filWeight','filPrice','printHours','machineRate','elecRate','powerW','failRate','loops',
  'laborRate','prepModel','prepSlice','prepStart','postRemove','postSupport','postExtra','margin'
@@ -426,6 +521,8 @@ document.getElementById('printReceiptBtn').addEventListener('click', printCostRe
   document.getElementById(id).addEventListener('input', calc);
 });
 
+document.getElementById('sheetsWebhook').value = getSheetsWebhook();
 renderProducts();
 renderCart();
+renderOrders();
 calc();
