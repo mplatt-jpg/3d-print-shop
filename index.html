@@ -34,6 +34,7 @@
     <div class="hidden md:flex items-center gap-1 text-sm font-medium text-ink-400">
       <a href="#shop" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Shop</a>
       <a href="#calculator" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Calculator</a>
+      <a href="#orders" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Orders</a>
       <a href="#about" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">About</a>
     </div>
     <button id="cartBtn" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400 transition shadow-sm">
@@ -57,18 +58,12 @@
         <span class="text-transparent bg-clip-text bg-gradient-to-r from-netlify-400 to-teal-300">with confidence</span>
       </h1>
       <p class="text-lg text-ink-400 mb-10 max-w-xl mx-auto leading-relaxed">
-        A polished shop, accurate price calculator, and customer checkout — everything you need to list products and take orders today.
+        Shop, cost calculator, customer checkout, and printable receipts — with orders saved on this device and optional Google Sheets.
       </p>
       <div class="flex flex-wrap justify-center gap-3">
         <a href="#shop" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400 transition shadow-glow">Browse products</a>
-        <a href="#calculator" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-ink-800 border border-ink-700 text-ink-200 font-semibold hover:border-ink-600 hover:bg-ink-700 transition shadow-soft">Open calculator</a>
+        <a href="#orders" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-ink-800 border border-ink-700 text-ink-200 font-semibold hover:border-ink-600 hover:bg-ink-700 transition shadow-soft">View orders</a>
       </div>
-    </div>
-    <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-      <div class="bg-ink-900/80 backdrop-blur border border-ink-700 rounded-xl p-4 text-center shadow-soft"><p class="text-2xl font-bold text-ink-50">6</p><p class="text-xs text-ink-400 mt-0.5">Sample products</p></div>
-      <div class="bg-ink-900/80 backdrop-blur border border-ink-700 rounded-xl p-4 text-center shadow-soft"><p class="text-2xl font-bold text-ink-50">Live</p><p class="text-xs text-ink-400 mt-0.5">Cost calculator</p></div>
-      <div class="bg-ink-900/80 backdrop-blur border border-ink-700 rounded-xl p-4 text-center shadow-soft"><p class="text-2xl font-bold text-ink-50">Cart</p><p class="text-xs text-ink-400 mt-0.5">+ Checkout</p></div>
-      <div class="bg-ink-900/80 backdrop-blur border border-ink-700 rounded-xl p-4 text-center shadow-soft"><p class="text-2xl font-bold text-ink-50">Free</p><p class="text-xs text-ink-400 mt-0.5">GitHub Pages</p></div>
     </div>
   </div>
 </section>
@@ -156,6 +151,47 @@
   </div>
 </section>
 
+<section id="orders" class="max-w-6xl mx-auto px-5 py-20">
+  <div class="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+    <div>
+      <p class="text-sm font-semibold text-netlify-400 mb-1">Cashier</p>
+      <h2 class="text-3xl font-bold tracking-tight text-ink-50">Orders</h2>
+      <p class="text-ink-400 mt-1">Customer info is saved in this browser. Export or send to Google Sheets.</p>
+      <p id="ordersCount" class="text-sm text-ink-500 mt-2">0 orders</p>
+    </div>
+    <button id="exportCsvBtn" class="px-4 py-2 rounded-lg border border-ink-600 text-sm font-medium text-ink-200 hover:bg-ink-800 transition">Export CSV</button>
+  </div>
+
+  <div class="bg-ink-900 border border-ink-700 rounded-2xl p-5 mb-6">
+    <h3 class="font-semibold text-ink-100 mb-1">Optional: Google Sheets webhook</h3>
+    <p class="text-sm text-ink-400 mb-3">Paste a Google Apps Script web app URL. Each new order is POSTed as JSON and can be appended to a sheet. Leave blank to keep orders only on this device.</p>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input id="sheetsWebhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-netlify-500/40 focus:border-netlify-500 outline-none">
+      <button id="saveWebhookBtn" type="button" class="px-4 py-2.5 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400">Save</button>
+    </div>
+    <details class="mt-3 text-sm text-ink-400">
+      <summary class="cursor-pointer text-netlify-400 hover:text-netlify-300">How to connect a Google Sheet</summary>
+      <ol class="list-decimal ml-5 mt-2 space-y-1">
+        <li>Create a Google Sheet with headers: Order ID, Date, Name, Email, Phone, Address, Notes, Items, Total</li>
+        <li>Extensions → Apps Script → paste the sample script from the site README / instructions below</li>
+        <li>Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone</li>
+        <li>Copy the web app URL into the field above and Save</li>
+      </ol>
+      <pre class="mt-3 p-3 rounded-lg bg-ink-950 border border-ink-700 text-xs overflow-x-auto text-ink-300">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  sheet.appendRow([
+    data.orderId, data.date, data.name, data.email,
+    data.phone, data.address, data.notes, data.items, data.total
+  ]);
+  return ContentService.createTextOutput('ok');
+}</pre>
+    </details>
+  </div>
+
+  <div id="ordersList" class="space-y-3"></div>
+</section>
+
 <section id="about" class="max-w-6xl mx-auto px-5 py-20">
   <div class="text-center mb-14">
     <p class="text-sm font-semibold text-netlify-400 mb-1">Why PrintForge</p>
@@ -171,8 +207,8 @@
       <p class="text-sm text-ink-400">Material, machine, electricity, labor, margin.</p>
     </div>
     <div class="bg-ink-900 rounded-2xl border border-ink-700 p-6 shadow-soft card-hover">
-      <h3 class="font-semibold text-ink-100 mb-1">Customer checkout</h3>
-      <p class="text-sm text-ink-400">Collect orders. Connect Stripe when ready.</p>
+      <h3 class="font-semibold text-ink-100 mb-1">Orders + receipts</h3>
+      <p class="text-sm text-ink-400">Customer data stays on your device; export or Sheet webhook.</p>
     </div>
   </div>
 </section>
@@ -216,7 +252,26 @@
   </div>
 </div>
 
-<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink-100 text-ink-900 px-5 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[70] text-sm font-medium shadow-lift"></div>
+<div id="successModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="successBackdrop"></div>
+  <div class="relative bg-ink-900 rounded-2xl shadow-2xl w-full max-w-md border border-ink-700 p-6">
+    <h3 class="font-bold text-xl text-ink-50 mb-1">Order placed</h3>
+    <p class="text-sm text-ink-400 mb-4">Saved for the cashier on this device.</p>
+    <div class="bg-ink-950 rounded-xl p-4 border border-ink-700 mb-5">
+      <p class="text-sm text-ink-400">Order ID</p>
+      <p id="successOrderId" class="font-semibold text-ink-50"></p>
+      <p class="text-sm text-ink-400 mt-2">Total</p>
+      <p id="successTotal" class="text-2xl font-bold text-ink-50"></p>
+    </div>
+    <div class="space-y-2">
+      <button id="printCustomerBtn" type="button" class="w-full py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400">Print customer receipt</button>
+      <button id="printCashierBtn" type="button" class="w-full py-3 rounded-lg border border-ink-600 text-ink-100 font-semibold hover:bg-ink-800">Print cashier receipt</button>
+      <button id="closeSuccess" type="button" class="w-full py-2.5 rounded-lg text-ink-400 text-sm hover:text-ink-200">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink-100 text-ink-900 px-5 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[80] text-sm font-medium shadow-lift"></div>
 <script src="app.js"></script>
 </body>
 </html>
