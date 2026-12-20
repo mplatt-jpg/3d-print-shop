@@ -2,15 +2,18 @@
 html { scroll-behavior: smooth; }
 body { font-family: 'Inter', system-ui, sans-serif; }
 .card-hover { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
-.card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 32px -8px rgb(15 23 42 / 0.14); }
+.card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.45); }
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button { opacity: 1; }
 .netlify-gradient {
-  background: linear-gradient(135deg, #0f172a 0%, #134e4a 50%, #0d9488 100%);
+  background: linear-gradient(135deg, #042f2e 0%, #0f766e 45%, #14b8a6 100%);
 }
 .hero-grid {
   background-image:
-    linear-gradient(to right, rgb(226 232 240 / 0.5) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(226 232 240 / 0.5) 1px, transparent 1px);
+    linear-gradient(to right, rgb(148 163 184 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.08) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+input, textarea {
+  color-scheme: dark;
 }

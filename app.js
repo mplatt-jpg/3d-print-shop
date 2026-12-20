@@ -1,10 +1,10 @@
 const products = [
-  { id: 'p1', name: 'Minimal Desk Organizer', price: 18.00, desc: 'Modular pen + phone + cable tray. PLA, ~4h.', emoji: '🗂️', color: 'from-sky-400 to-blue-500' },
-  { id: 'p2', name: 'Geometric Planter', price: 24.00, desc: 'Self-watering style, 12 cm. PETG recommended.', emoji: '🪴', color: 'from-emerald-400 to-teal-500' },
-  { id: 'p3', name: 'Phone Stand Pro', price: 12.50, desc: 'Adjustable angle, cable cutout. Fast print.', emoji: '📱', color: 'from-violet-400 to-purple-500' },
-  { id: 'p4', name: 'Cable Clips (set of 6)', price: 9.00, desc: 'Adhesive-ready, multiple sizes.', emoji: '🔌', color: 'from-amber-400 to-orange-500' },
-  { id: 'p5', name: 'Hex Coasters (set of 4)', price: 16.00, desc: 'Cork-backed, heat resistant PETG.', emoji: '☕', color: 'from-rose-400 to-pink-500' },
-  { id: 'p6', name: 'Custom Keychain', price: 8.00, desc: 'Your design. 24–48h turnaround.', emoji: '🔑', color: 'from-cyan-400 to-teal-500' },
+  { id: 'p1', name: 'Minimal Desk Organizer', price: 18.00, desc: 'Modular pen + phone + cable tray. PLA, ~4h.', emoji: '🗂️', color: 'from-sky-500 to-blue-600' },
+  { id: 'p2', name: 'Geometric Planter', price: 24.00, desc: 'Self-watering style, 12 cm. PETG recommended.', emoji: '🪴', color: 'from-emerald-500 to-teal-600' },
+  { id: 'p3', name: 'Phone Stand Pro', price: 12.50, desc: 'Adjustable angle, cable cutout. Fast print.', emoji: '📱', color: 'from-violet-500 to-purple-600' },
+  { id: 'p4', name: 'Cable Clips (set of 6)', price: 9.00, desc: 'Adhesive-ready, multiple sizes.', emoji: '🔌', color: 'from-amber-500 to-orange-600' },
+  { id: 'p5', name: 'Hex Coasters (set of 4)', price: 16.00, desc: 'Cork-backed, heat resistant PETG.', emoji: '☕', color: 'from-rose-500 to-pink-600' },
+  { id: 'p6', name: 'Custom Keychain', price: 8.00, desc: 'Your design. 24–48h turnaround.', emoji: '🔑', color: 'from-cyan-500 to-teal-600' },
 ];
 
 let cart = JSON.parse(localStorage.getItem('printforge_cart') || '[]');
@@ -38,16 +38,16 @@ function cartTotal() {
 function renderProducts() {
   const grid = document.getElementById('productGrid');
   grid.innerHTML = products.map(p => `
-    <article class="card-hover bg-white rounded-2xl border border-ink-200 overflow-hidden flex flex-col shadow-soft">
+    <article class="card-hover bg-ink-900 rounded-2xl border border-ink-700 overflow-hidden flex flex-col shadow-soft">
       <div class="aspect-[4/3] bg-gradient-to-br ${p.color} flex items-center justify-center text-5xl">
         ${p.emoji}
       </div>
       <div class="p-5 flex flex-col flex-1">
-        <h3 class="font-semibold text-ink-900">${p.name}</h3>
-        <p class="text-ink-500 text-sm mt-1.5 flex-1 leading-relaxed">${p.desc}</p>
+        <h3 class="font-semibold text-ink-100">${p.name}</h3>
+        <p class="text-ink-400 text-sm mt-1.5 flex-1 leading-relaxed">${p.desc}</p>
         <div class="mt-4 flex items-center justify-between">
-          <span class="text-lg font-bold text-ink-900 tabular-nums">$${p.price.toFixed(2)}</span>
-          <button data-id="${p.id}" class="add-btn px-4 py-2 rounded-lg bg-ink-900 text-white text-sm font-medium hover:bg-netlify-600 transition">
+          <span class="text-lg font-bold text-ink-50 tabular-nums">$${p.price.toFixed(2)}</span>
+          <button data-id="${p.id}" class="add-btn px-4 py-2 rounded-lg bg-netlify-500 text-white text-sm font-medium hover:bg-netlify-400 transition">
             Add to cart
           </button>
         </div>
@@ -80,21 +80,21 @@ function renderCart() {
   }
 
   if (cart.length === 0) {
-    itemsEl.innerHTML = '<div class="text-center py-16"><p class="text-ink-400 text-sm">Your cart is empty</p></div>';
+    itemsEl.innerHTML = '<div class="text-center py-16"><p class="text-ink-500 text-sm">Your cart is empty</p></div>';
   } else {
     itemsEl.innerHTML = cart.map(i => `
       <div class="flex gap-3 items-center">
-        <div class="w-11 h-11 rounded-xl bg-ink-100 flex items-center justify-center text-xl shrink-0">${i.emoji || '📦'}</div>
+        <div class="w-11 h-11 rounded-xl bg-ink-800 flex items-center justify-center text-xl shrink-0">${i.emoji || '📦'}</div>
         <div class="flex-1 min-w-0">
-          <p class="font-medium text-ink-900 text-sm truncate">${i.name}</p>
-          <p class="text-xs text-ink-500">$${i.price.toFixed(2)} each</p>
+          <p class="font-medium text-ink-100 text-sm truncate">${i.name}</p>
+          <p class="text-xs text-ink-400">$${i.price.toFixed(2)} each</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button data-id="${i.id}" data-name="${i.name}" data-delta="-1" class="qty-btn w-7 h-7 rounded-md border border-ink-200 hover:bg-ink-50 text-ink-600 text-sm">−</button>
-          <span class="w-5 text-center text-sm font-medium tabular-nums">${i.qty}</span>
-          <button data-id="${i.id}" data-name="${i.name}" data-delta="1" class="qty-btn w-7 h-7 rounded-md border border-ink-200 hover:bg-ink-50 text-ink-600 text-sm">+</button>
+          <button data-id="${i.id}" data-name="${i.name}" data-delta="-1" class="qty-btn w-7 h-7 rounded-md border border-ink-600 hover:bg-ink-800 text-ink-300 text-sm">−</button>
+          <span class="w-5 text-center text-sm font-medium tabular-nums text-ink-100">${i.qty}</span>
+          <button data-id="${i.id}" data-name="${i.name}" data-delta="1" class="qty-btn w-7 h-7 rounded-md border border-ink-600 hover:bg-ink-800 text-ink-300 text-sm">+</button>
         </div>
-        <p class="w-14 text-right text-sm font-semibold tabular-nums">$${(i.price * i.qty).toFixed(2)}</p>
+        <p class="w-14 text-right text-sm font-semibold tabular-nums text-ink-100">$${(i.price * i.qty).toFixed(2)}</p>
       </div>
     `).join('');
     itemsEl.querySelectorAll('.qty-btn').forEach(btn => {
