@@ -8,6 +8,7 @@ const products = [
 ];
 
 let cart = JSON.parse(localStorage.getItem('printforge_cart') || '[]');
+let lastCalc = null;
 
 function saveCart() {
   localStorage.setItem('printforge_cart', JSON.stringify(cart));
@@ -129,12 +130,15 @@ function calc() {
   const loops     = Math.max(1, +document.getElementById('loops').value || 1);
   const laborR    = +document.getElementById('laborRate').value || 0;
 
-  const prepMin = (+document.getElementById('prepModel').value || 0)
-                + (+document.getElementById('prepSlice').value || 0)
-                + (+document.getElementById('prepStart').value || 0);
-  const postMinPer = (+document.getElementById('postRemove').value || 0)
-                   + (+document.getElementById('postSupport').value || 0)
-                   + (+document.getElementById('postExtra').value || 0);
+  const prepModel = +document.getElementById('prepModel').value || 0;
+  const prepSlice = +document.getElementById('prepSlice').value || 0;
+  const prepStart = +document.getElementById('prepStart').value || 0;
+  const postRemove = +document.getElementById('postRemove').value || 0;
+  const postSupport = +document.getElementById('postSupport').value || 0;
+  const postExtra = +document.getElementById('postExtra').value || 0;
+
+  const prepMin = prepModel + prepSlice + prepStart;
+  const postMinPer = postRemove + postSupport + postExtra;
 
   const laborPrep = (prepMin / 60) * laborR / loops;
   const laborPost = (postMinPer / 60) * laborR;
@@ -158,7 +162,118 @@ function calc() {
   document.getElementById('marginVal').textContent   = margin + '%';
   document.getElementById('sellPrice').textContent   = '$' + sell.toFixed(2);
   document.getElementById('profit').textContent      = '$' + profit.toFixed(2);
-  return { total, sell, profit, margin };
+
+  lastCalc = {
+    filWeight, filPrice, hours, machineR, elecR, powerW, failPct, loops, laborR,
+    prepModel, prepSlice, prepStart, postRemove, postSupport, postExtra,
+    filament, dep, elec, laborPrep, laborPost, failCost, total, margin, sell, profit,
+    date: new Date()
+  };
+
+  return lastCalc;
+}
+
+function printCostReceipt() {
+  const c = lastCalc || calc();
+  const when = c.date.toLocaleString();
+  const receiptId = 'COST-' + Date.now().toString(36).toUpperCase();
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cost Receipt — PrintForge</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #111; background: #fff; padding: 24px; font-size: 13px; line-height: 1.45; }
+    .sheet { max-width: 420px; margin: 0 auto; border: 1px solid #ddd; padding: 28px 24px; }
+    h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+    .muted { color: #666; font-size: 11px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+    .section { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ccc; }
+    .section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #555; margin-bottom: 8px; }
+    .total { font-size: 15px; font-weight: 700; border-top: 2px solid #111; margin-top: 8px; padding-top: 8px; }
+    .sell { font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .footer { margin-top: 20px; padding-top: 12px; border-top: 1px dashed #ccc; text-align: center; color: #888; font-size: 10px; }
+    @media print {
+      body { padding: 0; }
+      .sheet { border: none; max-width: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="row" style="align-items:flex-start">
+      <div>
+        <h1>PrintForge</h1>
+        <div class="muted">3D Print Cost Receipt</div>
+      </div>
+      <div class="muted" style="text-align:right">
+        ${receiptId}<br>${when}
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Job inputs</h2>
+      <div class="row"><span>Filament</span><span>${c.filWeight} g @ $${c.filPrice.toFixed(2)}/kg</span></div>
+      <div class="row"><span>Print time</span><span>${c.hours} h</span></div>
+      <div class="row"><span>Machine rate</span><span>$${c.machineR.toFixed(2)}/h</span></div>
+      <div class="row"><span>Electricity</span><span>$${c.elecR.toFixed(2)}/kWh · ${c.powerW} W</span></div>
+      <div class="row"><span>Failure rate</span><span>${c.failPct}%</span></div>
+      <div class="row"><span>Loops (batch)</span><span>${c.loops}</span></div>
+      <div class="row"><span>Labor rate</span><span>$${c.laborR.toFixed(2)}/h</span></div>
+    </div>
+
+    <div class="section">
+      <h2>Labor minutes</h2>
+      <div class="row"><span>Model prep</span><span>${c.prepModel} min</span></div>
+      <div class="row"><span>Slicing</span><span>${c.prepSlice} min</span></div>
+      <div class="row"><span>Start job</span><span>${c.prepStart} min</span></div>
+      <div class="row"><span>Job removal</span><span>${c.postRemove} min</span></div>
+      <div class="row"><span>Support removal</span><span>${c.postSupport} min</span></div>
+      <div class="row"><span>Extra work</span><span>${c.postExtra} min</span></div>
+    </div>
+
+    <div class="section">
+      <h2>Cost breakdown (per print)</h2>
+      <div class="row"><span>Filament</span><span>$${c.filament.toFixed(2)}</span></div>
+      <div class="row"><span>Depreciation</span><span>$${c.dep.toFixed(2)}</span></div>
+      <div class="row"><span>Electricity</span><span>$${c.elec.toFixed(2)}</span></div>
+      <div class="row"><span>Labor (prep, shared)</span><span>$${c.laborPrep.toFixed(2)}</span></div>
+      <div class="row"><span>Labor (post)</span><span>$${c.laborPost.toFixed(2)}</span></div>
+      <div class="row"><span>Failure buffer</span><span>+$${c.failCost.toFixed(2)}</span></div>
+      <div class="row total"><span>Production cost</span><span>$${c.total.toFixed(2)}</span></div>
+    </div>
+
+    <div class="section">
+      <h2>Pricing</h2>
+      <div class="row"><span>Desired margin</span><span>${c.margin}%</span></div>
+      <div class="row sell"><span>Selling price</span><span>$${c.sell.toFixed(2)}</span></div>
+      <div class="row"><span>Profit per print</span><span>$${c.profit.toFixed(2)}</span></div>
+    </div>
+
+    <div class="footer">
+      PrintForge · Cost receipt · Not a tax invoice<br>
+      Generated for internal pricing use
+    </div>
+  </div>
+  <div class="no-print" style="text-align:center;margin-top:20px">
+    <button onclick="window.print()" style="padding:10px 18px;font-size:14px;cursor:pointer">Print</button>
+    <button onclick="window.close()" style="padding:10px 18px;font-size:14px;cursor:pointer;margin-left:8px">Close</button>
+  </div>
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };</script>
+</body>
+</html>`;
+
+  const w = window.open('', '_blank', 'width=480,height=720');
+  if (!w) {
+    showToast('Allow pop-ups to print the receipt');
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
 }
 
 function showToast(msg) {
@@ -220,6 +335,8 @@ document.getElementById('addCalcToCart').addEventListener('click', () => {
   const name = 'Custom print quote (' + document.getElementById('filWeight').value + 'g, ' + document.getElementById('printHours').value + 'h)';
   addToCart({ id: 'custom-' + Date.now(), name: name, price: +result.sell.toFixed(2), emoji: '🧮' });
 });
+
+document.getElementById('printReceiptBtn').addEventListener('click', printCostReceipt);
 
 ['filWeight','filPrice','printHours','machineRate','elecRate','powerW','failRate','loops',
  'laborRate','prepModel','prepSlice','prepStart','postRemove','postSupport','postExtra','margin'
