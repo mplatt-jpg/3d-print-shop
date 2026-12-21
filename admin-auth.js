@@ -1,5 +1,6 @@
-// Admin passcode gate
+// Admin passcode gate — Orders/Products/Calculator only after unlock
 const DEFAULT_ADMIN_PIN = 'printforge';
+
 function getAdminPin() {
   return localStorage.getItem('printforge_admin_pin') || DEFAULT_ADMIN_PIN;
 }
@@ -15,16 +16,17 @@ function unlockAdmin() {
 function lockAdmin() {
   sessionStorage.removeItem('printforge_admin_ok');
 }
+
 function showPasscodeModal() {
   const modal = document.getElementById('passcodeModal');
   const input = document.getElementById('passcodeInput');
   const err = document.getElementById('passcodeError');
   if (!modal) return;
-  err.classList.add('hidden');
-  input.value = '';
+  if (err) err.classList.add('hidden');
+  if (input) input.value = '';
   modal.classList.remove('hidden');
   modal.classList.add('flex');
-  setTimeout(() => input.focus(), 50);
+  setTimeout(() => input && input.focus(), 50);
 }
 function hidePasscodeModal() {
   const modal = document.getElementById('passcodeModal');
@@ -32,16 +34,28 @@ function hidePasscodeModal() {
   modal.classList.add('hidden');
   modal.classList.remove('flex');
 }
-function requestAdminAccess() {
+
+function forceCustomerShell() {
+  document.getElementById('customerView')?.classList.remove('hidden');
+  document.getElementById('adminView')?.classList.add('hidden');
+  document.getElementById('navCustomer')?.classList.remove('hidden');
+  document.getElementById('navAdmin')?.classList.add('hidden');
+  document.getElementById('cartBtn')?.classList.remove('hidden');
+  document.title = 'PrintForge — Shop';
+  if (typeof renderProducts === 'function') renderProducts();
+}
+
+function requestAdminAccess(targetHash) {
   if (isAdminUnlocked()) {
-    location.hash = '#admin';
+    location.hash = targetHash || '#admin';
     if (typeof applyView === 'function') applyView();
     return;
   }
+  // Remember where they wanted to go after unlock
+  window.__pfPendingAdminHash = targetHash || '#admin';
   showPasscodeModal();
 }
 
-// Wrap applyView once it exists (app.js loads after this file)
 function installApplyViewGuard() {
   if (typeof applyView !== 'function') return false;
   if (applyView.__pfGuarded) return true;
@@ -49,15 +63,17 @@ function installApplyViewGuard() {
   function guardedApplyView() {
     const h = (location.hash || '#shop').replace('#', '');
     if (h.startsWith('admin') && !isAdminUnlocked()) {
-      document.getElementById('customerView')?.classList.remove('hidden');
-      document.getElementById('adminView')?.classList.add('hidden');
-      document.getElementById('navCustomer')?.classList.remove('hidden');
-      document.getElementById('navAdmin')?.classList.add('hidden');
-      document.getElementById('cartBtn')?.classList.remove('hidden');
-      document.title = 'PrintForge — Shop';
-      if (typeof renderProducts === 'function') renderProducts();
+      forceCustomerShell();
+      // Keep URL from staying on admin without auth
+      if (location.hash && location.hash.replace('#', '').startsWith('admin')) {
+        history.replaceState(null, '', '#shop');
+      }
       showPasscodeModal();
       return;
+    }
+    // Extra safety: never show admin nav if locked
+    if (!isAdminUnlocked()) {
+      document.getElementById('navAdmin')?.classList.add('hidden');
     }
     return original();
   }
@@ -66,58 +82,93 @@ function installApplyViewGuard() {
   return true;
 }
 
+function interceptAdminLinks() {
+  if (document.documentElement.__pfLinkGuard) return;
+  document.documentElement.__pfLinkGuard = true;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (!href.startsWith('#admin')) return;
+    if (isAdminUnlocked()) return; // allow
+    e.preventDefault();
+    e.stopPropagation();
+    requestAdminAccess(href);
+  }, true);
+}
+
 function wireAdminAuth() {
   installApplyViewGuard();
+  interceptAdminLinks();
+
   const form = document.getElementById('passcodeForm');
-  if (!form || form.__pfWired) return;
-  form.__pfWired = true;
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const val = document.getElementById('passcodeInput').value;
-    const err = document.getElementById('passcodeError');
-    if (val === getAdminPin()) {
-      unlockAdmin();
-      hidePasscodeModal();
-      location.hash = '#admin';
-      installApplyViewGuard();
-      if (typeof applyView === 'function') applyView();
-      if (typeof showToast === 'function') showToast('Admin unlocked');
-    } else {
-      err.classList.remove('hidden');
-      document.getElementById('passcodeInput').value = '';
-      document.getElementById('passcodeInput').focus();
-    }
-  });
+  if (form && !form.__pfWired) {
+    form.__pfWired = true;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('passcodeInput').value;
+      const err = document.getElementById('passcodeError');
+      if (val === getAdminPin()) {
+        unlockAdmin();
+        hidePasscodeModal();
+        const dest = window.__pfPendingAdminHash || '#admin';
+        window.__pfPendingAdminHash = null;
+        location.hash = dest;
+        installApplyViewGuard();
+        if (typeof applyView === 'function') applyView();
+        if (typeof showToast === 'function') showToast('Admin unlocked');
+      } else {
+        if (err) err.classList.remove('hidden');
+        const input = document.getElementById('passcodeInput');
+        if (input) { input.value = ''; input.focus(); }
+      }
+    });
+  }
+
   document.getElementById('passcodeCancel')?.addEventListener('click', () => {
     hidePasscodeModal();
-    if ((location.hash || '').startsWith('#admin')) location.hash = '#shop';
+    window.__pfPendingAdminHash = null;
+    if ((location.hash || '').replace('#', '').startsWith('admin')) {
+      location.hash = '#shop';
+    }
   });
   document.getElementById('passcodeBackdrop')?.addEventListener('click', () => {
     hidePasscodeModal();
-    if ((location.hash || '').startsWith('#admin')) location.hash = '#shop';
+    window.__pfPendingAdminHash = null;
+    if ((location.hash || '').replace('#', '').startsWith('admin')) {
+      location.hash = '#shop';
+    }
   });
+
   document.getElementById('logoutAdminBtn')?.addEventListener('click', () => {
     lockAdmin();
     location.hash = '#shop';
+    forceCustomerShell();
+    if (typeof applyView === 'function') applyView();
     if (typeof showToast === 'function') showToast('Logged out of admin');
   });
+
   const changePin = document.getElementById('changePinForm');
-  if (changePin) changePin.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const cur = document.getElementById('pinCurrent').value;
-    const next = document.getElementById('pinNew').value;
-    if (cur !== getAdminPin()) {
-      if (typeof showToast === 'function') showToast('Current passcode is wrong');
-      return;
-    }
-    if (!next || next.length < 4) {
-      if (typeof showToast === 'function') showToast('New passcode must be at least 4 characters');
-      return;
-    }
-    setAdminPin(next);
-    changePin.reset();
-    if (typeof showToast === 'function') showToast('Passcode updated');
-  });
+  if (changePin && !changePin.__pfWired) {
+    changePin.__pfWired = true;
+    changePin.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cur = document.getElementById('pinCurrent').value;
+      const next = document.getElementById('pinNew').value;
+      if (cur !== getAdminPin()) {
+        if (typeof showToast === 'function') showToast('Current passcode is wrong');
+        return;
+      }
+      if (!next || next.length < 4) {
+        if (typeof showToast === 'function') showToast('New passcode must be at least 4 characters');
+        return;
+      }
+      setAdminPin(next);
+      changePin.reset();
+      if (typeof showToast === 'function') showToast('Passcode updated');
+    });
+  }
+
   let logoClicks = 0, logoTimer = null;
   const logo = document.getElementById('logoBtn');
   if (logo && !logo.__pfWired) {
@@ -129,22 +180,36 @@ function wireAdminAuth() {
       if (logoClicks >= 3) {
         e.preventDefault();
         logoClicks = 0;
-        requestAdminAccess();
+        requestAdminAccess('#admin');
       }
     });
   }
 }
 
-// app.js may define applyView after this file; poll briefly
+// Start as early as possible: hide admin chrome if locked
+(function earlyLock() {
+  if (!isAdminUnlocked()) {
+    document.getElementById('navAdmin')?.classList.add('hidden');
+    document.getElementById('adminView')?.classList.add('hidden');
+  }
+})();
+
 (function waitForApp() {
   let n = 0;
   const t = setInterval(() => {
     n += 1;
-    if (installApplyViewGuard() || n > 40) {
+    if (installApplyViewGuard() || n > 60) {
       clearInterval(t);
       wireAdminAuth();
-      // Re-run view in case hash is #admin on first load
-      if (typeof applyView === 'function') applyView();
+      // If landing on #admin* without unlock, kick back to shop + modal
+      const h = (location.hash || '').replace('#', '');
+      if (h.startsWith('admin') && !isAdminUnlocked()) {
+        history.replaceState(null, '', '#shop');
+        forceCustomerShell();
+        showPasscodeModal();
+      } else if (typeof applyView === 'function') {
+        applyView();
+      }
     }
-  }, 50);
+  }, 40);
 })();
