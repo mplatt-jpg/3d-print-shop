@@ -82,9 +82,58 @@ function setSheetsWebhook(url) {
   localStorage.setItem('printforge_sheets_webhook', url || '');
 }
 
+function fileToResizedDataUrl(file, maxSide = 800, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      reject(new Error('Not an image'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Read failed'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Image load failed'));
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+let pendingProductImage = null;
+
+function setProductImagePreview(dataUrl) {
+  const img = document.getElementById('productImagePreview');
+  const ph = document.getElementById('productImagePlaceholder');
+  const clearBtn = document.getElementById('clearProductImageBtn');
+  if (!img) return;
+  if (dataUrl) {
+    img.src = dataUrl;
+    img.classList.remove('hidden');
+    if (ph) ph.classList.add('hidden');
+    if (clearBtn) clearBtn.classList.remove('hidden');
+  } else {
+    img.removeAttribute('src');
+    img.classList.add('hidden');
+    if (ph) ph.classList.remove('hidden');
+    if (clearBtn) clearBtn.classList.add('hidden');
+  }
+}
+
 function applyView() {
   const view = (location.hash || '#shop').replace('#', '').split('-')[0] || 'shop';
-  // Admin UI (Products / Orders / Calculator nav) only when passcode unlocked
   const unlocked = (typeof isAdminUnlocked === 'function')
     ? isAdminUnlocked()
     : (sessionStorage.getItem('printforge_admin_ok') === '1');
@@ -115,7 +164,9 @@ function renderProducts() {
   }
   grid.innerHTML = products.map(p => `
     <article class="bg-ink-900 border border-ink-700 rounded-2xl overflow-hidden shadow-soft hover:shadow-lift transition group">
-      <div class="h-36 bg-gradient-to-br ${p.color || 'from-sky-500 to-blue-600'} flex items-center justify-center text-5xl">${p.emoji || '📦'}</div>
+      ${p.image
+        ? `<div class="h-44 bg-ink-950 overflow-hidden"><img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover"></div>`
+        : `<div class="h-36 bg-gradient-to-br ${p.color || 'from-sky-500 to-blue-600'} flex items-center justify-center text-5xl">${p.emoji || '📦'}</div>`}
       <div class="p-5">
         <h3 class="font-semibold text-ink-50 mb-1">${escapeHtml(p.name)}</h3>
         <p class="text-sm text-ink-400 mb-3 line-clamp-2">${escapeHtml(p.desc || '')}</p>
@@ -152,7 +203,9 @@ function renderAdminProducts() {
   }
   list.innerHTML = products.map(p => `
     <div class="flex items-start gap-3 p-3 rounded-xl bg-ink-950 border border-ink-700">
-      <div class="w-12 h-12 rounded-lg bg-gradient-to-br ${p.color || 'from-sky-500 to-blue-600'} flex items-center justify-center text-xl shrink-0">${p.emoji || '📦'}</div>
+      ${p.image
+        ? `<img src="${p.image}" alt="" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-ink-700">`
+        : `<div class="w-12 h-12 rounded-lg bg-gradient-to-br ${p.color || 'from-sky-500 to-blue-600'} flex items-center justify-center text-xl shrink-0">${p.emoji || '📦'}</div>`}
       <div class="flex-1 min-w-0">
         <p class="font-medium text-ink-100 truncate">${escapeHtml(p.name)}</p>
         <p class="text-sm text-netlify-400">${money(p.price)}</p>
@@ -188,13 +241,19 @@ function startEditProduct(id) {
   document.getElementById('productDesc').value = p.desc || '';
   document.getElementById('productEmoji').value = p.emoji || '';
   document.getElementById('productColor').value = p.color || 'from-sky-500 to-blue-600';
+  pendingProductImage = p.image || null;
+  setProductImagePreview(pendingProductImage);
+  const fileInput = document.getElementById('productImage');
+  if (fileInput) fileInput.value = '';
   document.getElementById('cancelEditBtn').classList.remove('hidden');
 }
 
 function cancelEdit() {
   editingId = null;
+  pendingProductImage = null;
   document.getElementById('productFormTitle').textContent = 'Add product';
   document.getElementById('productForm').reset();
+  setProductImagePreview(null);
   document.getElementById('cancelEditBtn').classList.add('hidden');
 }
 
@@ -521,7 +580,6 @@ function exportCsv() {
   a.click();
 }
 
-// Wire UI
 document.getElementById('cartBtn')?.addEventListener('click', openCart);
 document.getElementById('closeCart')?.addEventListener('click', closeCart);
 document.getElementById('cartOverlay')?.addEventListener('click', closeCart);
@@ -535,7 +593,7 @@ document.getElementById('printReceiptBtn')?.addEventListener('click', printCostR
 document.getElementById('exportCsvBtn')?.addEventListener('click', exportCsv);
 document.getElementById('cancelEditBtn')?.addEventListener('click', cancelEdit);
 
-document.getElementById('productForm')?.addEventListener('submit', (e) => {
+document.getElementById('productForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const name = document.getElementById('productName').value.trim();
   const price = parseFloat(document.getElementById('productPrice').value);
@@ -543,16 +601,51 @@ document.getElementById('productForm')?.addEventListener('submit', (e) => {
   const emoji = document.getElementById('productEmoji').value.trim() || '📦';
   const color = document.getElementById('productColor').value;
   if (!name || isNaN(price)) return;
+  const fileInput = document.getElementById('productImage');
+  let image = pendingProductImage;
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    try {
+      image = await fileToResizedDataUrl(fileInput.files[0]);
+    } catch (err) {
+      showToast('Could not read that image');
+      return;
+    }
+  }
   const list = getProducts();
   if (editingId) {
     const idx = list.findIndex(p => p.id === editingId);
-    if (idx >= 0) list[idx] = { ...list[idx], name, price, desc, emoji, color };
+    if (idx >= 0) list[idx] = { ...list[idx], name, price, desc, emoji, color, image: image || null };
   } else {
-    list.push({ id: uid('p'), name, price, desc, emoji, color });
+    list.push({ id: uid('p'), name, price, desc, emoji, color, image: image || null });
   }
-  setProducts(list);
+  try {
+    setProducts(list);
+  } catch (err) {
+    showToast('Storage full — try a smaller photo or remove old ones');
+    return;
+  }
   cancelEdit();
   showToast(editingId ? 'Product updated' : 'Product added');
+});
+
+document.getElementById('productImage')?.addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    pendingProductImage = await fileToResizedDataUrl(file);
+    setProductImagePreview(pendingProductImage);
+  } catch (err) {
+    showToast('Could not preview that image');
+    pendingProductImage = null;
+    setProductImagePreview(null);
+  }
+});
+
+document.getElementById('clearProductImageBtn')?.addEventListener('click', () => {
+  pendingProductImage = null;
+  const fileInput = document.getElementById('productImage');
+  if (fileInput) fileInput.value = '';
+  setProductImagePreview(null);
 });
 
 document.getElementById('resetProductsBtn')?.addEventListener('click', () => {
