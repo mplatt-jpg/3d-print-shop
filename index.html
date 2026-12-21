@@ -27,19 +27,19 @@
 <body class="bg-ink-950 text-ink-100 antialiased">
 <nav class="sticky top-0 z-50 bg-ink-950/80 backdrop-blur-xl border-b border-ink-800">
   <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-    <a href="#shop" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-ink-50">
+    <a href="#shop" id="logoBtn" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-ink-50">
       <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-netlify-500 text-white text-sm font-extrabold shadow-sm">P</span>
       PrintForge
     </a>
     <div id="navCustomer" class="hidden md:flex items-center gap-1 text-sm font-medium text-ink-400">
       <a href="#shop" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Shop</a>
-      <a href="#admin" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition text-ink-500">Admin</a>
     </div>
     <div id="navAdmin" class="hidden md:flex items-center gap-1 text-sm font-medium text-ink-400">
       <a href="#admin" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Products</a>
       <a href="#admin-orders" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Orders</a>
       <a href="#admin-calc" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Calculator</a>
       <a href="#shop" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition text-netlify-400">← Customer shop</a>
+      <button type="button" id="logoutAdminBtn" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 text-ink-400 transition">Lock</button>
     </div>
     <button id="cartBtn" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400 transition shadow-sm">
       Cart
@@ -54,7 +54,7 @@
     <div class="absolute inset-0 bg-gradient-to-b from-ink-950 via-ink-950/80 to-ink-950"></div>
     <div class="relative max-w-6xl mx-auto px-5 py-20 md:py-28 text-center">
       <p class="text-xs font-semibold tracking-wide uppercase text-netlify-300 mb-4">3D print shop</p>
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Browse & order prints</h1>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Browse &amp; order prints</h1>
       <p class="text-ink-400 max-w-xl mx-auto mb-8">Pick a design, add it to your cart, and check out. We’ll follow up about payment and shipping.</p>
       <a href="#shop" class="inline-flex px-6 py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400 shadow-glow">Shop now</a>
     </div>
@@ -79,6 +79,16 @@
         <p class="text-ink-400 text-sm mt-1">Manage products customers see, orders, and pricing tools</p>
       </div>
       <a href="#shop" class="px-4 py-2 rounded-lg border border-ink-600 text-sm text-ink-200 hover:bg-ink-800">Open customer shop</a>
+    </div>
+
+    <div class="bg-ink-900 border border-ink-700 rounded-2xl p-5 mb-10 max-w-xl">
+      <h2 class="font-semibold text-ink-50 mb-1">Change admin passcode</h2>
+      <p class="text-xs text-ink-500 mb-3">Default is <code class="text-ink-300">printforge</code> until you change it.</p>
+      <form id="changePinForm" class="flex flex-col sm:flex-row gap-2">
+        <input id="pinCurrent" type="password" placeholder="Current passcode" required class="flex-1 rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm outline-none focus:border-netlify-500">
+        <input id="pinNew" type="password" placeholder="New passcode" required minlength="4" class="flex-1 rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm outline-none focus:border-netlify-500">
+        <button type="submit" class="px-4 py-2 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400">Update</button>
+      </form>
     </div>
 
     <section id="admin" class="mb-16">
@@ -208,7 +218,6 @@
     <p>© 2026 PrintForge</p>
     <div class="flex gap-4">
       <a href="#shop" class="hover:text-ink-300">Shop</a>
-      <a href="#admin" class="hover:text-ink-300">Admin</a>
       <a href="https://github.com/mplatt-jpg/3d-print-shop" class="text-netlify-400 hover:underline">GitHub</a>
     </div>
   </div>
@@ -265,7 +274,22 @@
   </div>
 </div>
 
+<div id="passcodeModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="passcodeBackdrop"></div>
+  <div class="relative bg-ink-900 rounded-2xl shadow-2xl w-full max-w-sm border border-ink-700 p-6">
+    <h3 class="font-bold text-xl text-ink-50 mb-1">Admin access</h3>
+    <p class="text-sm text-ink-400 mb-4">Enter the passcode to continue.</p>
+    <form id="passcodeForm" class="space-y-3">
+      <input id="passcodeInput" type="password" autocomplete="current-password" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Passcode" required>
+      <p id="passcodeError" class="hidden text-sm text-rose-400">Incorrect passcode</p>
+      <button type="submit" class="w-full py-2.5 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400">Unlock</button>
+      <button type="button" id="passcodeCancel" class="w-full py-2 text-sm text-ink-400 hover:text-ink-200">Cancel</button>
+    </form>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink-100 text-ink-900 px-5 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[80] text-sm font-medium shadow-lift"></div>
+<script src="admin-auth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
