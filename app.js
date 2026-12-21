@@ -94,7 +94,8 @@ function applyView() {
   if (isAdmin) {
     renderAdminProducts();
     renderOrders();
-    document.getElementById('sheetsWebhook').value = getSheetsWebhook();
+    const wh = document.getElementById('sheetsWebhook');
+    if (wh) wh.value = getSheetsWebhook();
   } else {
     renderProducts();
   }
@@ -165,7 +166,7 @@ function renderAdminProducts() {
   list.querySelectorAll('[data-del]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (!confirm('Delete this product?')) return;
-      setProducts(getProducts().filter(p => p.id !== btn.dataset.id));
+      setProducts(getProducts().filter(p => p.id !== btn.dataset.del));
       showToast('Product deleted');
     });
   });
@@ -327,6 +328,7 @@ function postToSheets(order) {
     name: order.customer.name,
     email: order.customer.email,
     phone: order.customer.phone || '',
+    address: order.customer.address || '',
     notes: order.customer.notes || '',
     total: order.total,
     items: order.items.map(i => i.name + ' x' + i.qty).join('; ')
@@ -360,6 +362,7 @@ function renderOrders() {
       </div>
       <p class="text-sm text-ink-300">${escapeHtml(o.customer?.name || '')} · ${escapeHtml(o.customer?.email || '')}</p>
       ${o.customer?.phone ? '<p class="text-sm text-ink-400">' + escapeHtml(o.customer.phone) + '</p>' : ''}
+      ${o.customer?.address ? '<p class="text-sm text-ink-500">' + escapeHtml(o.customer.address) + '</p>' : ''}
       <ul class="mt-2 text-sm text-ink-400 space-y-0.5">
         ${o.items.map(i => '<li>' + escapeHtml(i.name) + ' × ' + i.qty + ' — ' + money(i.price * i.qty) + '</li>').join('')}
       </ul>
@@ -385,19 +388,16 @@ function openPrintWindow(title, bodyHtml) {
     showToast('Allow pop-ups to print');
     return;
   }
-  w.document.write(`<!DOCTYPE html><html><head><title>${title}</title>
-    <style>
-      body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #111; margin: 24px; }
-      h1 { font-size: 16px; margin: 0 0 4px; }
-      .muted { color: #555; }
-      table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-      th, td { text-align: left; padding: 4px 0; border-bottom: 1px solid #ddd; }
-      th { font-size: 11px; color: #555; }
-      .right { text-align: right; }
-      .total { font-weight: 700; font-size: 14px; }
-      @media print { body { margin: 0; } }
-    </style></head><body>${bodyHtml}
-    <script>window.onload=function(){window.print();}<\/script></body></html>`);
+  w.document.write('<!DOCTYPE html><html><head><title>' + title + '</title>' +
+    '<style>' +
+    'body{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#111;margin:24px}' +
+    'h1{font-size:16px;margin:0 0 4px}.muted{color:#555}' +
+    'table{width:100%;border-collapse:collapse;margin:12px 0}' +
+    'th,td{text-align:left;padding:4px 0;border-bottom:1px solid #ddd}' +
+    'th{font-size:11px;color:#555}.right{text-align:right}.total{font-weight:700;font-size:14px}' +
+    '@media print{body{margin:0}}' +
+    '</style></head><body>' + bodyHtml +
+    '<script>window.onload=function(){window.print();}<\/script></body></html>');
   w.document.close();
 }
 
@@ -413,53 +413,52 @@ function printCostReceipt() {
   const margin = num('margin') / 100;
   const sell = cost / (1 - margin);
   const profit = sell - cost;
-  const html = `
-    <h1>PrintForge — Cost receipt</h1>
-    <p class="muted">${new Date().toLocaleString()}</p>
-    <table>
-      <tr><td>Filament</td><td class="right">${money(fil)}</td></tr>
-      <tr><td>Depreciation</td><td class="right">${money(dep)}</td></tr>
-      <tr><td>Electricity</td><td class="right">${money(elec)}</td></tr>
-      <tr><td>Labor prep</td><td class="right">${money(laborPrep)}</td></tr>
-      <tr><td>Labor post</td><td class="right">${money(laborPost)}</td></tr>
-      <tr><td>Failure buffer</td><td class="right">${money(fail)}</td></tr>
-      <tr><td>Loops</td><td class="right">${num('loops')}</td></tr>
-      <tr class="total"><td>Cost</td><td class="right">${money(cost)}</td></tr>
-      <tr><td>Margin</td><td class="right">${num('margin')}%</td></tr>
-      <tr class="total"><td>Sell price</td><td class="right">${money(sell)}</td></tr>
-      <tr><td>Profit</td><td class="right">${money(profit)}</td></tr>
-    </table>
-  `;
+  const html =
+    '<h1>PrintForge — Cost receipt</h1>' +
+    '<p class="muted">' + new Date().toLocaleString() + '</p>' +
+    '<table>' +
+    '<tr><td>Filament</td><td class="right">' + money(fil) + '</td></tr>' +
+    '<tr><td>Depreciation</td><td class="right">' + money(dep) + '</td></tr>' +
+    '<tr><td>Electricity</td><td class="right">' + money(elec) + '</td></tr>' +
+    '<tr><td>Labor prep</td><td class="right">' + money(laborPrep) + '</td></tr>' +
+    '<tr><td>Labor post</td><td class="right">' + money(laborPost) + '</td></tr>' +
+    '<tr><td>Failure buffer</td><td class="right">' + money(fail) + '</td></tr>' +
+    '<tr><td>Loops</td><td class="right">' + num('loops') + '</td></tr>' +
+    '<tr class="total"><td>Cost</td><td class="right">' + money(cost) + '</td></tr>' +
+    '<tr><td>Margin</td><td class="right">' + num('margin') + '%</td></tr>' +
+    '<tr class="total"><td>Sell price</td><td class="right">' + money(sell) + '</td></tr>' +
+    '<tr><td>Profit</td><td class="right">' + money(profit) + '</td></tr>' +
+    '</table>';
   openPrintWindow('Cost receipt', html);
 }
 
 function printCashierReceipt(order) {
-  const lines = order.items.map(i => `
-    <tr><td>${escapeHtml(i.name)} × ${i.qty}</td><td class="right">${money(i.price * i.qty)}</td></tr>
-  `).join('');
-  const html = `
-    <h1>PrintForge — Cashier</h1>
-    <p class="muted">${order.id} · ${new Date(order.createdAt).toLocaleString()}</p>
-    <p><strong>Customer</strong><br>${escapeHtml(order.customer?.name || '')}<br>${escapeHtml(order.customer?.email || '')}<br>${escapeHtml(order.customer?.phone || '')}</p>
-    ${order.customer?.notes ? '<p><strong>Notes</strong><br>' + escapeHtml(order.customer.notes) + '</p>' : ''}
-    <table><thead><tr><th>Item</th><th class="right">Amount</th></tr></thead><tbody>${lines}</tbody></table>
-    <p class="total">Total: ${money(order.total)}</p>
-  `;
+  const lines = order.items.map(i =>
+    '<tr><td>' + escapeHtml(i.name) + ' × ' + i.qty + '</td><td class="right">' + money(i.price * i.qty) + '</td></tr>'
+  ).join('');
+  const html =
+    '<h1>PrintForge — Cashier</h1>' +
+    '<p class="muted">' + order.id + ' · ' + new Date(order.createdAt).toLocaleString() + '</p>' +
+    '<p><strong>Customer</strong><br>' + escapeHtml(order.customer?.name || '') + '<br>' +
+    escapeHtml(order.customer?.email || '') + '<br>' + escapeHtml(order.customer?.phone || '') + '</p>' +
+    (order.customer?.address ? '<p><strong>Address</strong><br>' + escapeHtml(order.customer.address) + '</p>' : '') +
+    (order.customer?.notes ? '<p><strong>Notes</strong><br>' + escapeHtml(order.customer.notes) + '</p>' : '') +
+    '<table><thead><tr><th>Item</th><th class="right">Amount</th></tr></thead><tbody>' + lines + '</tbody></table>' +
+    '<p class="total">Total: ' + money(order.total) + '</p>';
   openPrintWindow('Cashier receipt', html);
 }
 
 function printCustomerReceipt(order) {
-  const lines = order.items.map(i => `
-    <tr><td>${escapeHtml(i.name)} × ${i.qty}</td><td class="right">${money(i.price * i.qty)}</td></tr>
-  `).join('');
-  const html = `
-    <h1>PrintForge</h1>
-    <p class="muted">Thank you for your order</p>
-    <p class="muted">${order.id} · ${new Date(order.createdAt).toLocaleString()}</p>
-    <table><thead><tr><th>Item</th><th class="right">Amount</th></tr></thead><tbody>${lines}</tbody></table>
-    <p class="total">Total: ${money(order.total)}</p>
-    <p class="muted">We will contact you about payment and shipping.</p>
-  `;
+  const lines = order.items.map(i =>
+    '<tr><td>' + escapeHtml(i.name) + ' × ' + i.qty + '</td><td class="right">' + money(i.price * i.qty) + '</td></tr>'
+  ).join('');
+  const html =
+    '<h1>PrintForge</h1>' +
+    '<p class="muted">Thank you for your order</p>' +
+    '<p class="muted">' + order.id + ' · ' + new Date(order.createdAt).toLocaleString() + '</p>' +
+    '<table><thead><tr><th>Item</th><th class="right">Amount</th></tr></thead><tbody>' + lines + '</tbody></table>' +
+    '<p class="total">Total: ' + money(order.total) + '</p>' +
+    '<p class="muted">We will contact you about payment and shipping.</p>';
   openPrintWindow('Customer receipt', html);
 }
 
@@ -496,7 +495,7 @@ function calc() {
 
 function exportCsv() {
   const orders = getOrders();
-  const rows = [['Order ID', 'Date', 'Name', 'Email', 'Phone', 'Notes', 'Items', 'Total']];
+  const rows = [['Order ID', 'Date', 'Name', 'Email', 'Phone', 'Address', 'Notes', 'Items', 'Total']];
   orders.forEach(o => {
     rows.push([
       o.id,
@@ -504,6 +503,7 @@ function exportCsv() {
       o.customer?.name || '',
       o.customer?.email || '',
       o.customer?.phone || '',
+      o.customer?.address || '',
       o.customer?.notes || '',
       o.items.map(i => i.name + ' x' + i.qty).join('; '),
       o.total
@@ -560,12 +560,15 @@ document.getElementById('resetProductsBtn')?.addEventListener('click', () => {
 
 document.getElementById('checkoutForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
+  const fd = new FormData(e.target);
   placeOrder({
-    name: document.getElementById('custName').value.trim(),
-    email: document.getElementById('custEmail').value.trim(),
-    phone: document.getElementById('custPhone').value.trim(),
-    notes: document.getElementById('custNotes').value.trim()
+    name: (fd.get('name') || '').toString().trim(),
+    email: (fd.get('email') || '').toString().trim(),
+    phone: (fd.get('phone') || '').toString().trim(),
+    address: (fd.get('address') || '').toString().trim(),
+    notes: (fd.get('notes') || '').toString().trim()
   });
+  e.target.reset();
 });
 
 document.getElementById('saveWebhookBtn')?.addEventListener('click', () => {
