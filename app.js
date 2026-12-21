@@ -84,7 +84,11 @@ function setSheetsWebhook(url) {
 
 function applyView() {
   const view = (location.hash || '#shop').replace('#', '').split('-')[0] || 'shop';
-  const isAdmin = view === 'admin';
+  // Admin UI (Products / Orders / Calculator nav) only when passcode unlocked
+  const unlocked = (typeof isAdminUnlocked === 'function')
+    ? isAdminUnlocked()
+    : (sessionStorage.getItem('printforge_admin_ok') === '1');
+  const isAdmin = view === 'admin' && unlocked;
   document.getElementById('customerView').classList.toggle('hidden', isAdmin);
   document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
   document.getElementById('navCustomer').classList.toggle('hidden', isAdmin);
