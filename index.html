@@ -122,6 +122,11 @@
                 </div>
               </div>
             </div>
+            <div>
+              <label class="block text-sm text-ink-400 mb-1">Print file link (admin only)</label>
+              <input id="productFileUrl" type="url" placeholder="https://makerworld.com/en/models/..." class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500">
+              <p class="text-xs text-ink-500 mt-1">Maker World / Printables / Drive link. Only visible to you in admin — not shown to customers.</p>
+            </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-sm text-ink-400 mb-1">Emoji</label>
@@ -255,7 +260,7 @@
   <div class="relative bg-ink-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-ink-700">
     <div class="p-6 border-b border-ink-700 flex items-center justify-between sticky top-0 bg-ink-900">
       <h3 class="font-bold text-lg text-ink-50">Checkout</h3>
-      <button type="button" id="closeCheckoutX" class="p-2 rounded-lg hover:bg-ink-800 text-ink-400" onclick="document.getElementById('checkoutModal').classList.add('hidden');document.getElementById('checkoutModal').classList.remove('flex')">✕</button>
+      <button type="button" class="p-2 rounded-lg hover:bg-ink-800 text-ink-400" onclick="document.getElementById('checkoutModal').classList.add('hidden');document.getElementById('checkoutModal').classList.remove('flex')">✕</button>
     </div>
     <form id="checkoutForm" class="p-6 space-y-4">
       <div><label class="block text-sm font-medium text-ink-300 mb-1.5">Full name *</label><input required name="name" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Alex Maker"></div>
