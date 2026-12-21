@@ -54,7 +54,7 @@
     <div class="absolute inset-0 bg-gradient-to-b from-ink-950 via-ink-950/80 to-ink-950"></div>
     <div class="relative max-w-6xl mx-auto px-5 py-20 md:py-28 text-center">
       <p class="text-xs font-semibold tracking-wide uppercase text-netlify-300 mb-4">3D print shop</p>
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Browse &amp; order prints</h1>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Browse & order prints</h1>
       <p class="text-ink-400 max-w-xl mx-auto mb-8">Pick a design, add it to your cart, and check out. We’ll follow up about payment and shipping.</p>
       <a href="#shop" class="inline-flex px-6 py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400 shadow-glow">Shop now</a>
     </div>
@@ -107,6 +107,20 @@
             <div>
               <label class="block text-sm text-ink-400 mb-1">Description</label>
               <textarea id="productDesc" rows="2" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Material, size, print time…"></textarea>
+            </div>
+            <div>
+              <label class="block text-sm text-ink-400 mb-1">Product photo</label>
+              <div class="flex items-start gap-3">
+                <div id="productImagePreviewWrap" class="w-20 h-20 rounded-xl border border-ink-600 bg-ink-950 overflow-hidden flex items-center justify-center shrink-0">
+                  <img id="productImagePreview" alt="" class="w-full h-full object-cover hidden">
+                  <span id="productImagePlaceholder" class="text-2xl text-ink-600">📷</span>
+                </div>
+                <div class="flex-1 space-y-2">
+                  <input id="productImage" type="file" accept="image/*" class="block w-full text-sm text-ink-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-ink-800 file:text-ink-100 file:text-sm file:font-medium hover:file:bg-ink-700 file:cursor-pointer cursor-pointer">
+                  <button type="button" id="clearProductImageBtn" class="hidden text-xs text-rose-400 hover:text-rose-300">Remove photo</button>
+                  <p class="text-xs text-ink-500">Optional. Photos are resized and saved on this device.</p>
+                </div>
+              </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -240,8 +254,8 @@
   <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="checkoutBackdrop"></div>
   <div class="relative bg-ink-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-ink-700">
     <div class="p-6 border-b border-ink-700 flex items-center justify-between sticky top-0 bg-ink-900">
-      <h3 class="font-bold text-xl text-ink-50">Checkout</h3>
-      <button id="closeCheckout" class="p-2 rounded-lg hover:bg-ink-800 text-ink-400">✕</button>
+      <h3 class="font-bold text-lg text-ink-50">Checkout</h3>
+      <button type="button" id="closeCheckoutX" class="p-2 rounded-lg hover:bg-ink-800 text-ink-400" onclick="document.getElementById('checkoutModal').classList.add('hidden');document.getElementById('checkoutModal').classList.remove('flex')">✕</button>
     </div>
     <form id="checkoutForm" class="p-6 space-y-4">
       <div><label class="block text-sm font-medium text-ink-300 mb-1.5">Full name *</label><input required name="name" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Alex Maker"></div>
