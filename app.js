@@ -88,11 +88,20 @@ function showToast(msg) {
   }, 2200);
 }
 
+const CATALOG_VERSION = 2; // bump when sample catalog changes
+
 function getProducts() {
   try {
+    const ver = localStorage.getItem('printforge_catalog_version');
+    if (ver !== String(CATALOG_VERSION)) {
+      localStorage.setItem('printforge_products', JSON.stringify(DEFAULT_PRODUCTS));
+      localStorage.setItem('printforge_catalog_version', String(CATALOG_VERSION));
+      return DEFAULT_PRODUCTS.slice();
+    }
     const raw = localStorage.getItem('printforge_products');
     if (!raw) {
       localStorage.setItem('printforge_products', JSON.stringify(DEFAULT_PRODUCTS));
+      localStorage.setItem('printforge_catalog_version', String(CATALOG_VERSION));
       return DEFAULT_PRODUCTS.slice();
     }
     const list = JSON.parse(raw);
@@ -104,6 +113,7 @@ function getProducts() {
 
 function setProducts(list) {
   localStorage.setItem('printforge_products', JSON.stringify(list));
+  localStorage.setItem('printforge_catalog_version', String(CATALOG_VERSION));
   renderProducts();
   renderAdminProducts();
 }
