@@ -1,21 +1,13 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>PrintForge — Shop</title><script src="https://cdn.tailwindcss.com"></script><script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            netlify: { 50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a' },
-            ink: { 50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1e293b',900:'#0f172a',950:'#020617' }
-          },
-          boxShadow: {
-            soft: '0 2px 8px -2px rgb(0 0 0 / 0.35), 0 4px 16px -4px rgb(0 0 0 / 0.4)',
-            lift: '0 8px 30px -6px rgb(0 0 0 / 0.5)',
-            glow: '0 0 0 1px rgb(20 184 166 / 0.25), 0 8px 24px -4px rgb(20 184 166 / 0.35)'
-          }
-        }
-      }
-    }
-  </script><link rel="stylesheet" href="styles.css" /></head><body class="bg-ink-950 text-ink-100 antialiased"><nav class="sticky top-0 z-50 bg-ink-950/80 backdrop-blur-xl border-b border-ink-800"><div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between"><a href="#shop" id="logoBtn" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-ink-50"><span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-netlify-500 text-white text-sm font-extrabold shadow-sm">P</span>
-      PrintForge
-    </a><div id="navCustomer" class="hidden md:flex items-center gap-1 text-sm font-medium text-ink-400"><a href="#shop" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Shop</a></div><div id="navAdmin" class="hidden md:flex items-center gap-1 text-sm font-medium text-ink-400"><a href="#admin" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Products</a><a href="#admin-orders" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Orders</a><a href="#admin-calc" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Calculator</a><a href="#shop" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition text-netlify-400">← Customer shop</a><button type="button" id="logoutAdminBtn" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 text-ink-400 transition">Lock</button></div><button id="cartBtn" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400 transition shadow-sm">
-      Cart
-      <span id="cartCount" class="absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-ink-100 text-ink-900 text-[11px] flex items-center justify-center font-bold hidden">0</span></button></div></nav><div id="customerView"><div class="xmas-banner"><div class="max-w-6xl mx-auto px-5 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center"><span>🎄</span><p class="xmas-banner-text text-sm sm:text-base font-semibold text-white">Christmas Special — prints on sale through Dec 31</p><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold text-amber-200 border border-white/20">UP TO 30% OFF</span><span>🎅</span></div></div><section class="relative overflow-hidden"><div class="absolute inset-0 hero-grid"></div><div class="absolute inset-0 xmas-hero"></div><div class="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/75 to-ink-950"></div><div class="relative max-w-6xl mx-auto px-5 py-20 md:py-28 text-center"><p class="inline-flex items-center gap-2 text-xs font-bold tracking-wide uppercase text-white px-3.5 py-1.5 rounded-full xmas-badge mb-5">🎄 Christmas Special · On Sale</p><h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Holiday prints, marked down</h1><p class="text-ink-400 max-w-xl mx-auto mb-8">Deck the desk with 3D prints — Christmas sale prices below. We’ll follow up about payment and shipping.</p><a href="#shop" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500 shadow-lg shadow-red-900/40 transition">Shop the sale →</a></div></section><section id="shop" class="max-w-6xl mx-auto px-5 py-16"><div class="mb-10"><p class="text-sm font-semibold text-red-400 mb-1">🎄 Holiday catalog</p><h2 class="text-3xl font-bold tracking-tight text-ink-50">Products on sale</h2><p class="text-ink-400 mt-1">Christmas special pricing — sale badges show the discount</p></div><div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div></section></div><div id="adminView" class="hidden"><div class="max-w-6xl mx-auto px-5 py-10"><div class="mb-8 flex flex-wrap items-center justify-between gap-3"><div><p class="text-sm font-semibold text-netlify-400">Admin</p><h1 class="text-3xl font-bold text-ink-50">Dashboard</h1><p class="text-ink-400 text-sm mt-1">Manage products customers see, orders, and pricing tools</p></div><a href="#shop" class="px-4 py-2 rounded-lg border border-ink-600 text-sm text-ink-200 hover:bg-ink-800">Open customer shop</a></div>
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"/><title>PrintForge</title>
+<style>body{margin:0;background:#020617;color:#94a3b8;font-family:system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center}.s{width:28px;height:28px;border:3px solid #334155;border-top-color:#14b8a6;border-radius:50%;animation:a .8s linear infinite;margin:0 auto 12px}@keyframes a{to{transform:rotate(360deg)}}</style>
+</head><body><div><div class="s"></div><p>Loading…</p></div>
+<script>
+(async()=>{
+  try{
+    const names=['ix0.txt','ix1.txt','ix2.txt','ix3.txt','ix4.txt','ix5.txt','ix6.txt','ix7.txt','ix8.txt','ix9.txt','ix10.txt','ix11.txt'];
+    const parts=await Promise.all(names.map(n=>fetch(n+'?v=3',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(n);return r.text()})));
+    document.open();document.write(parts.join(''));document.close();
+  }catch(e){document.body.innerHTML='<p style="color:#f87171;padding:2rem">Load failed — hard refresh.</p>';console.error(e)}
+})();
+</script></body></html>
