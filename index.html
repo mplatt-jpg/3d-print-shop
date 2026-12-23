@@ -110,10 +110,11 @@
 <script>
 (async function () {
   try {
-    const html = await fetch('admin_panel.html', { cache: 'no-cache' }).then(r => {
-      if (!r.ok) throw new Error('admin_panel missing');
-      return r.text();
-    });
+    const [a, b] = await Promise.all([
+      fetch('admin_a.html', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('admin_a missing'); return r.text(); }),
+      fetch('admin_b.html', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('admin_b missing'); return r.text(); })
+    ]);
+    const html = a + b;
     const mount = document.getElementById('adminMount');
     mount.outerHTML = html;
   } catch (e) {
