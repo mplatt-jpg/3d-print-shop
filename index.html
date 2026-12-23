@@ -3,135 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PrintForge — Shop</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            ink: {
-              50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1',
-              400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155',
-              800: '#1e293b', 900: '#0f172a', 950: '#020617'
-            },
-            netlify: {
-              300: '#5eead4', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488'
-            }
-          },
-          boxShadow: {
-            soft: '0 4px 24px -4px rgb(0 0 0 / 0.35)',
-            lift: '0 12px 40px -8px rgb(0 0 0 / 0.45)',
-            glow: '0 0 24px rgb(20 184 166 / 0.35)'
-          }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="styles.css" />
+  <title>PrintForge — Loading…</title>
+  <style>
+    body{margin:0;background:#020617;color:#94a3b8;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+    .box{text-align:center}
+    .spin{width:28px;height:28px;border:3px solid #334155;border-top-color:#14b8a6;border-radius:50%;margin:0 auto 12px;animation:s .8s linear infinite}
+    @keyframes s{to{transform:rotate(360deg)}}
+  </style>
 </head>
-<body class="bg-ink-950 text-ink-100 antialiased">
-<nav class="sticky top-0 z-50 bg-ink-950/80 backdrop-blur-xl border-b border-ink-800">
-  <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-    <a href="#shop" id="logoBtn" class="flex items-center gap-2.5 font-bold text-lg tracking-tight text-ink-50">
-      <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-netlify-500 text-white text-sm font-extrabold shadow-sm">P</span>
-      PrintForge
-    </a>
-    <div id="navCustomer" class="hidden md:flex items-center gap-1 text-sm font-medium text-ink-400">
-      <a href="#shop" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Shop</a>
-    </div>
-    <div id="navAdmin" class="hidden md:flex items-center gap-1 text-sm font-medium text-ink-400">
-      <a href="#admin" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Products</a>
-      <a href="#admin-orders" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Orders</a>
-      <a href="#admin-calc" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition">Calculator</a>
-      <a href="#shop" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 hover:text-ink-100 transition text-netlify-400">← Customer shop</a>
-      <button type="button" id="logoutAdminBtn" class="px-3.5 py-2 rounded-lg hover:bg-ink-800 text-ink-400 transition">Lock</button>
-    </div>
-    <button id="cartBtn" class="relative inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400 transition shadow-sm">
-      Cart
-      <span id="cartCount" class="absolute -top-1.5 -right-1.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-ink-100 text-ink-900 text-[11px] flex items-center justify-center font-bold hidden">0</span>
-    </button>
+<body>
+  <div class="box">
+    <div class="spin"></div>
+    <p>Loading PrintForge…</p>
   </div>
-</nav>
-
-<div id="customerView">
-  <!-- Christmas sale banner -->
-  <div class="xmas-banner">
-    <div class="max-w-6xl mx-auto px-5 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-      <span class="text-base">🎄</span>
-      <p class="xmas-banner-text text-sm sm:text-base font-semibold text-white">
-        Christmas Special — selected prints on sale through Dec 31
-      </p>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold text-amber-200 border border-white/20">UP TO 30% OFF</span>
-      <span class="text-base">🎅</span>
-    </div>
-  </div>
-
-  <section class="relative overflow-hidden">
-    <div class="absolute inset-0 hero-grid"></div>
-    <div class="absolute inset-0 xmas-hero"></div>
-    <div class="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/75 to-ink-950"></div>
-    <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      <span class="snowflake" style="left:8%; animation-duration:9s; animation-delay:0s">❄</span>
-      <span class="snowflake" style="left:18%; animation-duration:12s; animation-delay:1.5s">✦</span>
-      <span class="snowflake" style="left:28%; animation-duration:8s; animation-delay:0.8s">❄</span>
-      <span class="snowflake" style="left:42%; animation-duration:11s; animation-delay:2.2s">✧</span>
-      <span class="snowflake" style="left:55%; animation-duration:10s; animation-delay:0.3s">❄</span>
-      <span class="snowflake" style="left:68%; animation-duration:13s; animation-delay:1.1s">✦</span>
-      <span class="snowflake" style="left:78%; animation-duration:9.5s; animation-delay:2.8s">❄</span>
-      <span class="snowflake" style="left:90%; animation-duration:11.5s; animation-delay:0.6s">✧</span>
-    </div>
-    <div class="relative max-w-6xl mx-auto px-5 py-20 md:py-28 text-center">
-      <p class="inline-flex items-center gap-2 text-xs font-bold tracking-wide uppercase text-white px-3.5 py-1.5 rounded-full xmas-badge mb-5">
-        🎄 Christmas Special · On Sale
-      </p>
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Holiday prints, marked down</h1>
-      <p class="text-ink-300 max-w-xl mx-auto mb-3">Deck the desk with 3D prints — Christmas sale prices on the catalog below. Order now and we’ll follow up about payment and shipping.</p>
-      <p class="text-sm text-amber-200/90 font-medium mb-8">Ends Dec 31 · Free Maker World designs, ready to print</p>
-      <a href="#shop" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500 shadow-lg shadow-red-900/40 transition">Shop the sale →</a>
-    </div>
-  </section>
-
-  <section id="shop" class="max-w-6xl mx-auto px-5 py-16">
-    <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="text-sm font-semibold text-red-400 mb-1">🎄 Holiday catalog</p>
-        <h2 class="text-3xl font-bold tracking-tight text-ink-50">Products on sale</h2>
-        <p class="text-ink-400 mt-1">Christmas special pricing — sale badges show the discount</p>
-      </div>
-      <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-red-300 bg-red-950/50 border border-red-800/60 px-3 py-1.5 rounded-full">Sale live</span>
-    </div>
-    <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-  </section>
-</div>
-
-<div id="adminMount"></div>
-
-<script>
-(async function () {
-  try {
-    const [a, b] = await Promise.all([
-      fetch('admin_a.html', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('admin_a missing'); return r.text(); }),
-      fetch('admin_b.html', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('admin_b missing'); return r.text(); })
-    ]);
-    const html = a + b;
-    const mount = document.getElementById('adminMount');
-    mount.outerHTML = html;
-  } catch (e) {
-    console.error(e);
-  }
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.body.appendChild(s);
-    });
-  }
-  await loadScript('admin-auth.js');
-  await loadScript('app.js');
-})();
-</script>
+  <script>
+  (async function () {
+    try {
+      const parts = await Promise.all(
+        ['page_part1.txt', 'page_part2.txt', 'page_part3.txt'].map(function (f) {
+          return fetch(f + '?v=xmas3', { cache: 'no-cache' }).then(function (r) {
+            if (!r.ok) throw new Error('Missing ' + f);
+            return r.text();
+          });
+        })
+      );
+      var html = atob(parts.join(''));
+      document.open();
+      document.write(html);
+      document.close();
+    } catch (e) {
+      document.body.innerHTML = '<p style="color:#f87171;padding:2rem;text-align:center">Could not load shop. Refresh or check the deploy.</p>';
+      console.error(e);
+    }
+  })();
+  </script>
 </body>
 </html>
