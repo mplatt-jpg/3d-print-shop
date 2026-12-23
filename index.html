@@ -104,3 +104,33 @@
     <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </section>
 </div>
+
+<div id="adminMount"></div>
+
+<script>
+(async function () {
+  try {
+    const html = await fetch('admin_panel.html', { cache: 'no-cache' }).then(r => {
+      if (!r.ok) throw new Error('admin_panel missing');
+      return r.text();
+    });
+    const mount = document.getElementById('adminMount');
+    mount.outerHTML = html;
+  } catch (e) {
+    console.error(e);
+  }
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.body.appendChild(s);
+    });
+  }
+  await loadScript('admin-auth.js');
+  await loadScript('app.js');
+})();
+</script>
+</body>
+</html>
