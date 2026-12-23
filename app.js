@@ -2,68 +2,80 @@ const DEFAULT_PRODUCTS = [
   {
     id: 'p1',
     name: 'Modular Desk Organizer',
-    price: 22.00,
-    desc: 'Pen cup + drawers. Free model on Maker World — PLA, ~3–11h depending on variant.',
+    price: 17.60,
+    wasPrice: 22.00,
+    desc: 'Pen cup + drawers. Free model on Maker World — PLA, ~3–11h depending on variant. Christmas special!',
     emoji: '🗂️',
     color: 'from-sky-500 to-blue-600',
     image: 'https://makerworld.bblmw.com/makerworld/model/US53b8df8886ed29/design/2024-11-10_4658961e5a794.jpg?x-oss-process=image/resize,w_800/ignore-error,1',
     fileUrl: 'https://makerworld.com/en/models/773088-desk-organizer',
-    license: 'Free on Maker World'
+    license: 'Free on Maker World',
+    onSale: true
   },
   {
     id: 'p2',
     name: 'Adjustable Phone Stand',
-    price: 16.00,
-    desc: 'Fully adjustable angles. Free model on Maker World — PLA/PETG.',
+    price: 12.80,
+    wasPrice: 16.00,
+    desc: 'Fully adjustable angles. Free model on Maker World — PLA/PETG. Holiday deal.',
     emoji: '📱',
     color: 'from-violet-500 to-purple-600',
     image: 'https://makerworld.bblmw.com/makerworld/model/USbf51223a38ad28/design/6bda06e371eb76a1.jpg?x-oss-process=image/resize,w_800/ignore-error,1',
     fileUrl: 'https://makerworld.com/en/models/1569841-adjustable-phone-holder-stand',
-    license: 'Free on Maker World'
+    license: 'Free on Maker World',
+    onSale: true
   },
   {
     id: 'p3',
     name: 'Snap Cable Clips (set)',
-    price: 8.00,
-    desc: '5 mm desk cable organizer set. Free model — fast PLA print, no supports.',
+    price: 5.60,
+    wasPrice: 8.00,
+    desc: '5 mm desk cable organizer set. Free model — fast PLA print, no supports. Christmas sale.',
     emoji: '🔌',
     color: 'from-amber-500 to-orange-600',
     image: 'https://makerworld.bblmw.com/makerworld/model/USd8342ba1a3b0d2/design/ed22228e7748c6c9.jpeg?x-oss-process=image/resize,w_800/ignore-error,1',
     fileUrl: 'https://makerworld.com/en/models/3534955-snap-cable-clips-5-mm-desk-cable-organizer-set',
-    license: 'Free on Maker World'
+    license: 'Free on Maker World',
+    onSale: true
   },
   {
     id: 'p4',
     name: 'Desk Edge Cable Clip',
-    price: 10.00,
-    desc: 'Clips onto 14–25 mm desk edges, holds 4 cables. Free model on Maker World.',
+    price: 7.00,
+    wasPrice: 10.00,
+    desc: 'Clips onto 14–25 mm desk edges, holds 4 cables. Free model on Maker World. On sale.',
     emoji: '📎',
     color: 'from-cyan-500 to-teal-600',
     image: 'https://makerworld.bblmw.com/makerworld/model/US8f88a671a61e49/design/67990601700b8846.png?x-oss-process=image/resize,w_800/ignore-error,1',
     fileUrl: 'https://makerworld.com/en/models/3729795-cable-clip-desk-cable-holder-cable-organizer',
-    license: 'Free on Maker World'
+    license: 'Free on Maker World',
+    onSale: true
   },
   {
     id: 'p5',
     name: 'Hexagonal Storage Bin',
-    price: 14.00,
-    desc: 'Hex pattern storage bin (~100×125×131 mm). Free model on Maker World.',
+    price: 11.20,
+    wasPrice: 14.00,
+    desc: 'Hex pattern storage bin (~100×125×131 mm). Free model on Maker World. Holiday price.',
     emoji: '📦',
     color: 'from-rose-500 to-pink-600',
     image: 'https://makerworld.bblmw.com/makerworld/model/USaee49f5b2e3fb0/design/2024-12-09_c413a8d40a24.jpg?x-oss-process=image/resize,w_800/ignore-error,1',
     fileUrl: 'https://makerworld.com/en/models/864816-hexagonal-storage-bin',
-    license: 'Free on Maker World'
+    license: 'Free on Maker World',
+    onSale: true
   },
   {
     id: 'p6',
     name: 'Gravity Phone Desk Stand',
-    price: 28.00,
-    desc: 'Heavy-duty gravity clamp stand. Free model on Maker World — check hardware notes on page.',
+    price: 19.60,
+    wasPrice: 28.00,
+    desc: 'Heavy-duty gravity clamp stand. Free model on Maker World — check hardware notes. Big Christmas cut.',
     emoji: '📱',
     color: 'from-emerald-500 to-teal-600',
     image: 'https://makerworld.bblmw.com/makerworld/model/USe8550147203ac5/design/32118a7a053ecee2.png?x-oss-process=image/resize,w_800/ignore-error,1',
     fileUrl: 'https://makerworld.com/en/models/2736212-gravity-adjustable-phone-desk-stand',
-    license: 'Free on Maker World'
+    license: 'Free on Maker World',
+    onSale: true
   }
 ];
 
@@ -88,7 +100,7 @@ function showToast(msg) {
   }, 2200);
 }
 
-const CATALOG_VERSION = 2; // bump when sample catalog changes
+const CATALOG_VERSION = 3;
 
 function getProducts() {
   try {
@@ -232,8 +244,16 @@ function renderProducts() {
     grid.innerHTML = '<p class="text-ink-500 col-span-full">No products yet. Admin can add some.</p>';
     return;
   }
-  grid.innerHTML = products.map(p => `
-    <article class="bg-ink-900 border border-ink-700 rounded-2xl overflow-hidden shadow-soft hover:shadow-lift transition group">
+  grid.innerHTML = products.map(p => {
+    const sale = p.onSale || (p.wasPrice && p.wasPrice > p.price);
+    const priceHtml = sale && p.wasPrice
+      ? `<span class="was-price">${money(p.wasPrice)}</span><span class="text-lg font-bold sale-price">${money(p.price)}</span>`
+      : `<span class="text-lg font-bold text-netlify-400">${money(p.price)}</span>`;
+    const ribbon = sale ? '<span class="sale-ribbon">Sale</span>' : '';
+    const cardCls = sale ? 'product-card-xmas' : '';
+    return `
+    <article class="bg-ink-900 border border-ink-700 rounded-2xl overflow-hidden shadow-soft hover:shadow-lift transition group relative ${cardCls}">
+      ${ribbon}
       ${p.image
         ? `<div class="h-44 bg-ink-950 overflow-hidden"><img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" loading="lazy"></div>`
         : `<div class="h-36 bg-gradient-to-br ${p.color || 'from-sky-500 to-blue-600'} flex items-center justify-center text-5xl">${p.emoji || '📦'}</div>`}
@@ -241,12 +261,12 @@ function renderProducts() {
         <h3 class="font-semibold text-ink-50 mb-1">${escapeHtml(p.name)}</h3>
         <p class="text-sm text-ink-400 mb-3 line-clamp-2">${escapeHtml(p.desc || '')}</p>
         <div class="flex items-center justify-between gap-2">
-          <span class="text-lg font-bold text-netlify-400">${money(p.price)}</span>
-          <button type="button" data-id="${p.id}" class="add-to-cart px-3.5 py-2 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400">Add to cart</button>
+          <div class="flex items-baseline gap-1 flex-wrap">${priceHtml}</div>
+          <button type="button" data-id="${p.id}" class="add-to-cart px-3.5 py-2 rounded-lg ${sale ? 'bg-red-600 hover:bg-red-500' : 'bg-netlify-500 hover:bg-netlify-400'} text-white text-sm font-semibold">Add to cart</button>
         </div>
       </div>
-    </article>
-  `).join('');
+    </article>`;
+  }).join('');
   grid.querySelectorAll('.add-to-cart').forEach(btn => {
     btn.addEventListener('click', () => {
       const p = getProducts().find(x => x.id === btn.dataset.id);
@@ -278,7 +298,7 @@ function renderAdminProducts() {
         : `<div class="w-12 h-12 rounded-lg bg-gradient-to-br ${p.color || 'from-sky-500 to-blue-600'} flex items-center justify-center text-xl shrink-0">${p.emoji || '📦'}</div>`}
       <div class="flex-1 min-w-0">
         <p class="font-medium text-ink-100 truncate">${escapeHtml(p.name)}</p>
-        <p class="text-sm text-netlify-400">${money(p.price)}</p>
+        <p class="text-sm text-netlify-400">${p.wasPrice && p.wasPrice > p.price ? '<span class="was-price">' + money(p.wasPrice) + '</span> ' : ''}${money(p.price)}${p.onSale || (p.wasPrice && p.wasPrice > p.price) ? ' <span class="text-red-400 text-xs font-bold">SALE</span>' : ''}</p>
         <p class="text-xs text-ink-500 truncate">${escapeHtml(p.desc || '')}</p>
         ${p.fileUrl ? `<a href="${escapeHtml(p.fileUrl)}" target="_blank" rel="noopener" class="inline-flex mt-1 text-xs text-netlify-400 hover:text-netlify-300 underline">📁 Print files (Maker World)</a>` : ''}
       </div>
@@ -331,7 +351,7 @@ function cancelEdit() {
 }
 
 function escapeHtml(s) {
-  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c]));
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function renderCart() {

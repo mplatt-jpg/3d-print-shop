@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PrintForge — Shop</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -10,13 +10,19 @@
       theme: {
         extend: {
           colors: {
-            netlify: { 50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',300:'#5eead4',400:'#2dd4bf',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a' },
-            ink: { 50:'#f8fafc',100:'#f1f5f9',200:'#e2e8f0',300:'#cbd5e1',400:'#94a3b8',500:'#64748b',600:'#475569',700:'#334155',800:'#1e293b',900:'#0f172a',950:'#020617' }
+            ink: {
+              50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1',
+              400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155',
+              800: '#1e293b', 900: '#0f172a', 950: '#020617'
+            },
+            netlify: {
+              300: '#5eead4', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488'
+            }
           },
           boxShadow: {
-            soft: '0 2px 8px -2px rgb(0 0 0 / 0.35), 0 4px 16px -4px rgb(0 0 0 / 0.4)',
-            lift: '0 8px 30px -6px rgb(0 0 0 / 0.5)',
-            glow: '0 0 0 1px rgb(20 184 166 / 0.25), 0 8px 24px -4px rgb(20 184 166 / 0.35)'
+            soft: '0 4px 24px -4px rgb(0 0 0 / 0.35)',
+            lift: '0 12px 40px -8px rgb(0 0 0 / 0.45)',
+            glow: '0 0 24px rgb(20 184 166 / 0.35)'
           }
         }
       }
@@ -49,266 +55,59 @@
 </nav>
 
 <div id="customerView">
+  <!-- Christmas sale banner -->
+  <div class="xmas-banner">
+    <div class="max-w-6xl mx-auto px-5 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+      <span class="text-base">🎄</span>
+      <p class="xmas-banner-text text-sm sm:text-base font-semibold text-white">
+        Christmas Special — selected prints on sale through Dec 31
+      </p>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold text-amber-200 border border-white/20">UP TO 30% OFF</span>
+      <span class="text-base">🎅</span>
+    </div>
+  </div>
+
   <section class="relative overflow-hidden">
     <div class="absolute inset-0 hero-grid"></div>
-    <div class="absolute inset-0 bg-gradient-to-b from-ink-950 via-ink-950/80 to-ink-950"></div>
+    <div class="absolute inset-0 xmas-hero"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/75 to-ink-950"></div>
+    <!-- lightweight CSS snow -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <span class="snowflake" style="left:8%; animation-duration:9s; animation-delay:0s">❄</span>
+      <span class="snowflake" style="left:18%; animation-duration:12s; animation-delay:1.5s">✦</span>
+      <span class="snowflake" style="left:28%; animation-duration:8s; animation-delay:0.8s">❄</span>
+      <span class="snowflake" style="left:42%; animation-duration:11s; animation-delay:2.2s">✧</span>
+      <span class="snowflake" style="left:55%; animation-duration:10s; animation-delay:0.3s">❄</span>
+      <span class="snowflake" style="left:68%; animation-duration:13s; animation-delay:1.1s">✦</span>
+      <span class="snowflake" style="left:78%; animation-duration:9.5s; animation-delay:2.8s">❄</span>
+      <span class="snowflake" style="left:90%; animation-duration:11.5s; animation-delay:0.6s">✧</span>
+    </div>
     <div class="relative max-w-6xl mx-auto px-5 py-20 md:py-28 text-center">
-      <p class="text-xs font-semibold tracking-wide uppercase text-netlify-300 mb-4">3D print shop</p>
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Browse & order prints</h1>
-      <p class="text-ink-400 max-w-xl mx-auto mb-8">Pick a design, add it to your cart, and check out. We’ll follow up about payment and shipping.</p>
-      <a href="#shop" class="inline-flex px-6 py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400 shadow-glow">Shop now</a>
+      <p class="inline-flex items-center gap-2 text-xs font-bold tracking-wide uppercase text-white px-3.5 py-1.5 rounded-full xmas-badge mb-5">
+        🎄 Christmas Special · On Sale
+      </p>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink-50 mb-4">Holiday prints, marked down</h1>
+      <p class="text-ink-300 max-w-xl mx-auto mb-3">Deck the desk with 3D prints — Christmas sale prices on the catalog below. Order now and we’ll follow up about payment and shipping.</p>
+      <p class="text-sm text-amber-200/90 font-medium mb-8">Ends Dec 31 · Free Maker World designs, ready to print</p>
+      <a href="#shop" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500 shadow-lg shadow-red-900/40 transition">Shop the sale →</a>
     </div>
   </section>
 
   <section id="shop" class="max-w-6xl mx-auto px-5 py-16">
-    <div class="mb-10">
-      <p class="text-sm font-semibold text-netlify-400 mb-1">Catalog</p>
-      <h2 class="text-3xl font-bold tracking-tight text-ink-50">Products</h2>
-      <p class="text-ink-400 mt-1">What you see here is managed by the shop admin</p>
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-sm font-semibold text-red-400 mb-1">🎄 Holiday catalog</p>
+        <h2 class="text-3xl font-bold tracking-tight text-ink-50">Products on sale</h2>
+        <p class="text-ink-400 mt-1">Christmas special pricing — sale badges show the discount</p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-red-300 bg-red-950/50 border border-red-800/60 px-3 py-1.5 rounded-full">Sale live</span>
     </div>
     <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </section>
 </div>
 
-<div id="adminView" class="hidden">
-  <div class="max-w-6xl mx-auto px-5 py-10">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p class="text-sm font-semibold text-netlify-400">Admin</p>
-        <h1 class="text-3xl font-bold text-ink-50">Dashboard</h1>
-        <p class="text-ink-400 text-sm mt-1">Manage products customers see, orders, and pricing tools</p>
-      </div>
-      <a href="#shop" class="px-4 py-2 rounded-lg border border-ink-600 text-sm text-ink-200 hover:bg-ink-800">Open customer shop</a>
-    </div>
-
-    <div class="bg-ink-900 border border-ink-700 rounded-2xl p-5 mb-10 max-w-xl">
-      <h2 class="font-semibold text-ink-50 mb-1">Change admin passcode</h2>
-      <p class="text-xs text-ink-500 mb-3">Default is <code class="text-ink-300">printforge</code> until you change it.</p>
-      <form id="changePinForm" class="flex flex-col sm:flex-row gap-2">
-        <input id="pinCurrent" type="password" placeholder="Current passcode" required class="flex-1 rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm outline-none focus:border-netlify-500">
-        <input id="pinNew" type="password" placeholder="New passcode" required minlength="4" class="flex-1 rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm outline-none focus:border-netlify-500">
-        <button type="submit" class="px-4 py-2 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400">Update</button>
-      </form>
-    </div>
-
-    <section id="admin" class="mb-16">
-      <div class="grid lg:grid-cols-2 gap-8">
-        <div class="bg-ink-900 border border-ink-700 rounded-2xl p-6">
-          <h2 id="productFormTitle" class="font-semibold text-lg text-ink-50 mb-4">Add product</h2>
-          <form id="productForm" class="space-y-3">
-            <div>
-              <label class="block text-sm text-ink-400 mb-1">Name *</label>
-              <input id="productName" required class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Desk organizer">
-            </div>
-            <div>
-              <label class="block text-sm text-ink-400 mb-1">Price ($) *</label>
-              <input id="productPrice" type="number" min="0" step="0.01" required class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="18.00">
-            </div>
-            <div>
-              <label class="block text-sm text-ink-400 mb-1">Description</label>
-              <textarea id="productDesc" rows="2" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Material, size, print time…"></textarea>
-            </div>
-            <div>
-              <label class="block text-sm text-ink-400 mb-1">Product photo</label>
-              <div class="flex items-start gap-3">
-                <div id="productImagePreviewWrap" class="w-20 h-20 rounded-xl border border-ink-600 bg-ink-950 overflow-hidden flex items-center justify-center shrink-0">
-                  <img id="productImagePreview" alt="" class="w-full h-full object-cover hidden">
-                  <span id="productImagePlaceholder" class="text-2xl text-ink-600">📷</span>
-                </div>
-                <div class="flex-1 space-y-2">
-                  <input id="productImage" type="file" accept="image/*" class="block w-full text-sm text-ink-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-ink-800 file:text-ink-100 file:text-sm file:font-medium hover:file:bg-ink-700 file:cursor-pointer cursor-pointer">
-                  <button type="button" id="clearProductImageBtn" class="hidden text-xs text-rose-400 hover:text-rose-300">Remove photo</button>
-                  <p class="text-xs text-ink-500">Optional. Photos are resized and saved on this device.</p>
-                </div>
-              </div>
-            </div>
-            <div>
-              <label class="block text-sm text-ink-400 mb-1">Print file link (admin only)</label>
-              <input id="productFileUrl" type="url" placeholder="https://makerworld.com/en/models/..." class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500">
-              <p class="text-xs text-ink-500 mt-1">Maker World / Printables / Drive link. Only visible to you in admin — not shown to customers.</p>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-sm text-ink-400 mb-1">Emoji</label>
-                <input id="productEmoji" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="🗂️" maxlength="4">
-              </div>
-              <div>
-                <label class="block text-sm text-ink-400 mb-1">Color</label>
-                <select id="productColor" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2.5 text-sm outline-none focus:border-netlify-500">
-                  <option value="from-sky-500 to-blue-600">Blue</option>
-                  <option value="from-emerald-500 to-teal-600">Teal</option>
-                  <option value="from-violet-500 to-purple-600">Purple</option>
-                  <option value="from-amber-500 to-orange-600">Orange</option>
-                  <option value="from-rose-500 to-pink-600">Pink</option>
-                  <option value="from-cyan-500 to-teal-600">Cyan</option>
-                  <option value="from-fuchsia-500 to-pink-600">Fuchsia</option>
-                  <option value="from-lime-500 to-green-600">Lime</option>
-                </select>
-              </div>
-            </div>
-            <div class="flex gap-2 pt-2">
-              <button type="submit" class="flex-1 py-2.5 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400">Save product</button>
-              <button type="button" id="cancelEditBtn" class="hidden px-4 py-2.5 rounded-lg border border-ink-600 text-ink-300 text-sm hover:bg-ink-800">Cancel</button>
-            </div>
-          </form>
-          <button type="button" id="resetProductsBtn" class="mt-4 text-xs text-ink-500 hover:text-ink-300 underline">Reset to sample products</button>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-semibold text-lg text-ink-50">Shop catalog</h2>
-            <span id="adminProductCount" class="text-sm text-ink-500">0 products</span>
-          </div>
-          <div id="adminProductList" class="space-y-3 max-h-[28rem] overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="admin-orders" class="mb-16">
-      <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-bold text-ink-50">Orders</h2>
-          <p class="text-ink-400 text-sm mt-1">From customer checkout on this browser</p>
-          <p id="ordersCount" class="text-sm text-ink-500 mt-1">0 orders</p>
-        </div>
-        <button id="exportCsvBtn" class="px-4 py-2 rounded-lg border border-ink-600 text-sm font-medium text-ink-200 hover:bg-ink-800">Export CSV</button>
-      </div>
-      <div class="bg-ink-900 border border-ink-700 rounded-2xl p-5 mb-6">
-        <h3 class="font-semibold text-ink-100 mb-1">Google Sheets webhook (optional)</h3>
-        <p class="text-sm text-ink-400 mb-3">Paste Apps Script web app URL to append each order to a sheet.</p>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="sheetsWebhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500">
-          <button id="saveWebhookBtn" type="button" class="px-4 py-2.5 rounded-lg bg-netlify-500 text-white text-sm font-semibold hover:bg-netlify-400">Save</button>
-        </div>
-      </div>
-      <div id="ordersList" class="space-y-3"></div>
-    </section>
-
-    <section id="admin-calc" class="bg-ink-900/40 border border-ink-800 rounded-2xl p-6 mb-10">
-      <h2 class="text-2xl font-bold text-ink-50 mb-2">Price calculator</h2>
-      <p class="text-ink-400 text-sm mb-6">Admin-only cost tool — not shown to customers</p>
-      <div class="grid lg:grid-cols-5 gap-6">
-        <div class="lg:col-span-3 space-y-4">
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div><label class="block text-xs text-ink-500 mb-1">Filament (g)</label><input type="number" id="filWeight" value="50" min="0" step="0.1" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Filament $/kg</label><input type="number" id="filPrice" value="20" min="0" step="0.5" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Print hours</label><input type="number" id="printHours" value="1" min="0" step="0.05" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Machine $/h</label><input type="number" id="machineRate" value="0.37" min="0" step="0.01" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Electricity $/kWh</label><input type="number" id="elecRate" value="0.15" min="0" step="0.01" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Power (W)</label><input type="number" id="powerW" value="120" min="0" step="1" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Failure %</label><input type="number" id="failRate" value="5" min="0" max="50" step="1" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Loops</label><input type="number" id="loops" value="1" min="1" step="1" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Labor $/h</label><input type="number" id="laborRate" value="20" min="0" step="1" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3 py-2 text-sm"></div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <div><label class="block text-xs text-ink-500 mb-1">Prep model</label><input type="number" id="prepModel" value="5" min="0" step="0.5" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-2 py-1.5 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Slicing</label><input type="number" id="prepSlice" value="3" min="0" step="0.5" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-2 py-1.5 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Start</label><input type="number" id="prepStart" value="2" min="0" step="0.5" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-2 py-1.5 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Remove</label><input type="number" id="postRemove" value="2" min="0" step="0.5" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-2 py-1.5 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Supports</label><input type="number" id="postSupport" value="3" min="0" step="0.5" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-2 py-1.5 text-sm"></div>
-            <div><label class="block text-xs text-ink-500 mb-1">Extra</label><input type="number" id="postExtra" value="1" min="0" step="0.5" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-2 py-1.5 text-sm"></div>
-          </div>
-        </div>
-        <div class="lg:col-span-2 netlify-gradient rounded-2xl p-5 text-white">
-          <p class="text-white/70 text-sm mb-3">Per print</p>
-          <div class="space-y-1.5 text-sm mb-4">
-            <div class="flex justify-between"><span class="text-white/70">Filament</span><span id="cFilament">$0.00</span></div>
-            <div class="flex justify-between"><span class="text-white/70">Depreciation</span><span id="cDep">$0.00</span></div>
-            <div class="flex justify-between"><span class="text-white/70">Electricity</span><span id="cElec">$0.00</span></div>
-            <div class="flex justify-between"><span class="text-white/70">Labor prep</span><span id="cLaborPrep">$0.00</span></div>
-            <div class="flex justify-between"><span class="text-white/70">Labor post</span><span id="cLaborPost">$0.00</span></div>
-            <div class="flex justify-between"><span class="text-white/70">Failure</span><span id="cFail">+$0.00</span></div>
-            <div class="border-t border-white/20 pt-2 flex justify-between font-semibold"><span>Cost</span><span id="cTotal">$0.00</span></div>
-          </div>
-          <div class="mb-3">
-            <label class="text-sm text-white/80">Margin % <span id="marginVal">33%</span></label>
-            <input type="range" id="margin" min="10" max="70" value="33" class="w-full accent-teal-300">
-          </div>
-          <p class="text-center text-3xl font-extrabold tabular-nums" id="sellPrice">$0.00</p>
-          <p class="text-center text-sm text-white/80 mb-3">Profit: <span id="profit">$0.00</span></p>
-          <button id="printReceiptBtn" type="button" class="w-full py-2.5 rounded-lg bg-white/15 border border-white/25 font-semibold hover:bg-white/25">Print cost receipt</button>
-        </div>
-      </div>
-    </section>
-  </div>
-</div>
-
-<footer class="border-t border-ink-800">
-  <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row justify-between gap-3 text-sm text-ink-500">
-    <p>© 2026 PrintForge</p>
-    <div class="flex gap-4">
-      <a href="#shop" class="hover:text-ink-300">Shop</a>
-      <a href="https://github.com/mplatt-jpg/3d-print-shop" class="text-netlify-400 hover:underline">GitHub</a>
-    </div>
-  </div>
-</footer>
-
-<div id="cartOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity"></div>
-<aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-ink-900 shadow-2xl z-50 translate-x-full transition-transform duration-300 flex flex-col border-l border-ink-700">
-  <div class="p-5 border-b border-ink-700 flex items-center justify-between">
-    <h3 class="font-bold text-lg text-ink-50">Your cart</h3>
-    <button id="closeCart" class="p-2 rounded-lg hover:bg-ink-800 text-ink-400">✕</button>
-  </div>
-  <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
-  <div class="p-5 border-t border-ink-700 space-y-4 bg-ink-950/50">
-    <div class="flex justify-between font-semibold text-lg text-ink-50"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
-    <button id="checkoutBtn" class="w-full py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400 disabled:opacity-40" disabled>Checkout</button>
-  </div>
-</aside>
-
-<div id="checkoutModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
-  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="checkoutBackdrop"></div>
-  <div class="relative bg-ink-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-ink-700">
-    <div class="p-6 border-b border-ink-700 flex items-center justify-between sticky top-0 bg-ink-900">
-      <h3 class="font-bold text-lg text-ink-50">Checkout</h3>
-      <button type="button" class="p-2 rounded-lg hover:bg-ink-800 text-ink-400" onclick="document.getElementById('checkoutModal').classList.add('hidden');document.getElementById('checkoutModal').classList.remove('flex')">✕</button>
-    </div>
-    <form id="checkoutForm" class="p-6 space-y-4">
-      <div><label class="block text-sm font-medium text-ink-300 mb-1.5">Full name *</label><input required name="name" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Alex Maker"></div>
-      <div><label class="block text-sm font-medium text-ink-300 mb-1.5">Email *</label><input required type="email" name="email" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="you@email.com"></div>
-      <div><label class="block text-sm font-medium text-ink-300 mb-1.5">Phone</label><input name="phone" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500"></div>
-      <div><label class="block text-sm font-medium text-ink-300 mb-1.5">Shipping address *</label><textarea required name="address" rows="3" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500"></textarea></div>
-      <div><label class="block text-sm font-medium text-ink-300 mb-1.5">Notes</label><textarea name="notes" rows="2" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500"></textarea></div>
-      <div class="bg-ink-950 rounded-xl p-4 border border-ink-700"><p class="text-sm text-ink-400">Order total</p><p id="checkoutTotal" class="text-2xl font-bold text-ink-50">$0.00</p></div>
-      <button type="submit" class="w-full py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400">Place order</button>
-    </form>
-  </div>
-</div>
-
-<div id="successModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
-  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="successBackdrop"></div>
-  <div class="relative bg-ink-900 rounded-2xl shadow-2xl w-full max-w-md border border-ink-700 p-6">
-    <h3 class="font-bold text-xl text-ink-50 mb-1">Order placed</h3>
-    <p class="text-sm text-ink-400 mb-4">Thank you! The shop will contact you next.</p>
-    <div class="bg-ink-950 rounded-xl p-4 border border-ink-700 mb-5">
-      <p class="text-sm text-ink-400">Order ID</p>
-      <p id="successOrderId" class="font-semibold text-ink-50"></p>
-      <p class="text-sm text-ink-400 mt-2">Total</p>
-      <p id="successTotal" class="text-2xl font-bold text-ink-50"></p>
-    </div>
-    <div class="space-y-2">
-      <button id="printCustomerBtn" type="button" class="w-full py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400">Print customer receipt</button>
-      <button id="printCashierBtn" type="button" class="w-full py-3 rounded-lg border border-ink-600 text-ink-100 font-semibold hover:bg-ink-800">Print cashier receipt</button>
-      <button id="closeSuccess" type="button" class="w-full py-2.5 rounded-lg text-ink-400 text-sm hover:text-ink-200">Done</button>
-    </div>
-  </div>
-</div>
-
-<div id="passcodeModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4">
-  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="passcodeBackdrop"></div>
-  <div class="relative bg-ink-900 rounded-2xl shadow-2xl w-full max-w-sm border border-ink-700 p-6">
-    <h3 class="font-bold text-xl text-ink-50 mb-1">Admin access</h3>
-    <p class="text-sm text-ink-400 mb-4">Enter the passcode to continue.</p>
-    <form id="passcodeForm" class="space-y-3">
-      <input id="passcodeInput" type="password" autocomplete="current-password" class="w-full rounded-lg border border-ink-600 bg-ink-950 text-ink-100 px-3.5 py-2.5 text-sm outline-none focus:border-netlify-500" placeholder="Passcode" required>
-      <p id="passcodeError" class="hidden text-sm text-rose-400">Incorrect passcode</p>
-      <button type="submit" class="w-full py-2.5 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400">Unlock</button>
-      <button type="button" id="passcodeCancel" class="w-full py-2 text-sm text-ink-400 hover:text-ink-200">Cancel</button>
-    </form>
-  </div>
-</div>
-
-<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink-100 text-ink-900 px-5 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity z-[80] text-sm font-medium shadow-lift"></div>
-<script src="admin-auth.js"></script>
+<!-- PLACEHOLDER_ADMIN_AND_REST -->
 <script src="app.js"></script>
+<script src="admin-auth.js"></script>
 </body>
 </html>
