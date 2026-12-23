@@ -17,3 +17,70 @@ input[type=number]::-webkit-outer-spin-button { opacity: 1; }
 input, textarea {
   color-scheme: dark;
 }
+
+/* ——— Christmas special ——— */
+.xmas-banner {
+  background: linear-gradient(90deg, #7f1d1d 0%, #14532d 50%, #7f1d1d 100%);
+  border-bottom: 1px solid rgb(220 38 38 / 0.35);
+}
+.xmas-banner-text {
+  letter-spacing: 0.02em;
+}
+.xmas-hero {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgb(220 38 38 / 0.18), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgb(22 163 74 / 0.12), transparent 50%),
+    radial-gradient(ellipse 50% 35% at 15% 30%, rgb(185 28 28 / 0.1), transparent 45%);
+}
+.xmas-badge {
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  box-shadow: 0 0 20px rgb(220 38 38 / 0.35);
+}
+.sale-ribbon {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+.sale-price {
+  color: #f87171;
+}
+.was-price {
+  text-decoration: line-through;
+  color: #64748b;
+  font-size: 0.85em;
+  font-weight: 500;
+  margin-right: 0.35rem;
+}
+.snowflake {
+  position: absolute;
+  top: -10px;
+  color: rgba(255,255,255,0.55);
+  font-size: 0.9rem;
+  animation: snowfall linear infinite;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+@keyframes snowfall {
+  0%   { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.7; }
+  90%  { opacity: 0.5; }
+  100% { transform: translateY(420px) rotate(360deg); opacity: 0; }
+}
+.product-card-xmas {
+  border-color: rgb(185 28 28 / 0.25) !important;
+}
+.product-card-xmas:hover {
+  border-color: rgb(248 113 113 / 0.4) !important;
+  box-shadow: 0 12px 28px -8px rgb(220 38 38 / 0.2);
+}
