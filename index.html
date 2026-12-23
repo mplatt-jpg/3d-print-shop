@@ -1,13 +1,62 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"/><title>PrintForge</title>
-<style>body{margin:0;background:#020617;color:#94a3b8;font-family:system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center}.s{width:28px;height:28px;border:3px solid #334155;border-top-color:#14b8a6;border-radius:50%;animation:a .8s linear infinite;margin:0 auto 12px}@keyframes a{to{transform:rotate(360deg)}}</style>
-</head><body><div><div class="s"></div><p>Loading…</p></div>
-<script>
-(async()=>{
-  try{
-    const names=['ix0.txt','ix1.txt','ix2.txt','ix3.txt','ix4.txt','ix5.txt','ix6.txt','ix7.txt','ix8.txt','ix9.txt','ix10.txt','ix11.txt'];
-    const parts=await Promise.all(names.map(n=>fetch(n+'?v=3',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(n);return r.text()})));
-    document.open();document.write(parts.join(''));document.close();
-  }catch(e){document.body.innerHTML='<p style="color:#f87171;padding:2rem">Load failed — hard refresh.</p>';console.error(e)}
-})();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PrintForge</title>
+  <style>
+    body{margin:0;background:#020617;color:#94a3b8;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+    .s{width:28px;height:28px;border:3px solid #334155;border-top-color:#14b8a6;border-radius:50%;animation:a .8s linear infinite;margin:0 auto 12px}
+    @keyframes a{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div style="text-align:center"><div class="s"></div><p>Loading PrintForge…</p></div>
+  <script>
+  (async function () {
+    try {
+      const url = 'https://cdn.jsdelivr.net/gh/mplatt-jpg/3d-print-shop@f15325e9fbaad8bcd9ac93d6cada7953c5edea8a/index.html';
+      let html = await fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('fetch failed');
+        return r.text();
+      });
+      html = html.replace(
+        '<div id="customerView">',
+        '<div id="customerView"><div class="xmas-banner"><div class="max-w-6xl mx-auto px-5 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center"><span>🎄</span><p class="xmas-banner-text text-sm sm:text-base font-semibold text-white">Christmas Special — prints on sale through Dec 31</p><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-bold text-amber-200 border border-white/20">UP TO 30% OFF</span><span>🎅</span></div></div>'
+      );
+      html = html.replace('Browse & order prints', 'Holiday prints, marked down');
+      html = html.replace(
+        '<p class="text-xs font-semibold tracking-wide uppercase text-netlify-300 mb-4">3D print shop</p>',
+        '<p class="inline-flex items-center gap-2 text-xs font-bold tracking-wide uppercase text-white px-3.5 py-1.5 rounded-full xmas-badge mb-5">🎄 Christmas Special · On Sale</p>'
+      );
+      html = html.replace(
+        'Pick a design, add it to your cart, and check out. We’ll follow up about payment and shipping.',
+        'Deck the desk with 3D prints — Christmas sale prices below. We’ll follow up about payment and shipping.'
+      );
+      html = html.replace(
+        'class="inline-flex px-6 py-3 rounded-lg bg-netlify-500 text-white font-semibold hover:bg-netlify-400 shadow-glow">Shop now</a>',
+        'class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500 shadow-lg shadow-red-900/40 transition">Shop the sale →</a>'
+      );
+      html = html.replace(
+        '<p class="text-sm font-semibold text-netlify-400 mb-1">Catalog</p>',
+        '<p class="text-sm font-semibold text-red-400 mb-1">🎄 Holiday catalog</p>'
+      );
+      html = html.replace(
+        '<h2 class="text-3xl font-bold tracking-tight text-ink-50">Products</h2>',
+        '<h2 class="text-3xl font-bold tracking-tight text-ink-50">Products on sale</h2>'
+      );
+      html = html.replace(
+        'What you see here is managed by the shop admin',
+        'Christmas special pricing — sale badges show the discount'
+      );
+      document.open();
+      document.write(html);
+      document.close();
+    } catch (e) {
+      document.body.innerHTML = '<p style="color:#f87171;padding:2rem;text-align:center">Could not load. Please hard-refresh.</p>';
+      console.error(e);
+    }
+  })();
+  </script>
+</body>
+</html>
